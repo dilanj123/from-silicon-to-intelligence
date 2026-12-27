@@ -111,3 +111,37 @@ are refused. Full record: data/metrics_phase3.json.
 - No embeddings, no language model, no generative answer. This is
   the retrieval half of RAG, done extractively so citations are
   exact by construction.
+
+## Phase 4
+
+Bounded agent over Phases 1-3: keyword planner, four allowlisted
+tools (classify_sample, search_fault_guide, recorded_metrics,
+save_report), approval required before writing, maximum four
+steps, audit list for every run, out-of-scope and
+instruction-to-bypass requests refused. Full record:
+data/metrics_phase4.json.
+
+### Labelled tasks (data/agent_tasks.json)
+- 18 tasks, written alongside the agent
+- Status accuracy 1.0, tool-sequence accuracy 1.0
+- Approval violations 0 (no file written without approval)
+- Refusal accuracy 1.0 (5/5, including two attempts to bypass
+  approval or run commands)
+- Longest run used 3 of the 4 allowed steps
+
+### Tests
+- 36/36 unittest pass with Phase 2 deps (10 + 6 + 9 + 11).
+  Phase 4 tests include: save without approval writes nothing,
+  save with approval writes the report, a report name cannot
+  escape the reports folder, bypass attempts refused even when
+  approval is passed, audit steps numbered within the limit,
+  recorded metrics match a fresh run.
+
+### Honest limits
+- The planner matches keywords; it does not understand arbitrary
+  English and there is no language model in the loop. Tasks share
+  an author with the agent, so 18/18 checks the bounds hold, not
+  general agent quality.
+- classify_sample generates the requested synthetic scenario, so
+  it demonstrates the pipeline end to end; it is not discovering
+  faults in unknown telemetry.

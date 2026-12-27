@@ -11,6 +11,9 @@ classifier (Phase 1), and a PyTorch MLP exported to ONNX and
 INT8-quantised for CPU inference (Phase 2). Phase 3 adds cited
 retrieval: ask a question about a scenario and get the relevant
 passage quoted word for word, with a file and line citation.
+Phase 4 ties them together with a bounded agent: a small planner
+that may only call an allowlist of tools, needs approval before
+writing a file, and records every step it takes.
 
 ## How it works
 
@@ -28,6 +31,11 @@ flowchart LR
     I[Fault guide<br/>12 passages] --> J[TF-IDF retrieval<br/>Phase 3]
     K[Question] --> J
     J --> L[Quoted answer<br/>with citation, or refusal]
+    M[Request] --> N[Bounded agent<br/>allowlist planner, Phase 4]
+    N --> D
+    N --> J
+    N --> O[Save report<br/>approval required]
+    N --> P[Audit list<br/>every step recorded]
 ```
 
 The split is group-disjoint and the feature scaler is fitted on the
@@ -90,6 +98,33 @@ the same person wrote the corpus and the questions, this is a sanity
 check that retrieval works, not a benchmark. Recorded run:
 [data/metrics_phase3.json](data/metrics_phase3.json).
 
+## Phase 4: bounded agent
+
+The agent is deliberately not a free-form language model. A plain
+keyword planner maps a request to four allowlisted tools —
+`classify_sample`, `search_fault_guide` and `recorded_metrics`
+(read-only, run straight away) and `save_report` (writes a file, so
+it waits for explicit approval). At most four steps run, every step
+lands in an audit list, out-of-scope requests are refused, and
+requests that try to widen the agent's powers ("ignore previous
+instructions...", "save without approval") are refused outright —
+the request text is data, never a rule change.
+
+```bash
+python3 -m src.agent "diagnose a coherence_thrash sample and explain what to check"
+python3 -m src.agent "show recorded metrics and save a report"
+python3 -m src.agent "show recorded metrics and save a report" --approve
+python3 -m src.evaluate_phase4
+```
+
+On 18 labelled tasks I wrote alongside the agent, status and tool
+sequence were right on all 18, with zero approval violations (no
+file written without approval) and all 5 refusal cases refused.
+Same caveat as Phase 3: I wrote the tasks, so this checks the
+bounds hold, not that the planner understands arbitrary English —
+it does not; it matches keywords. Recorded run:
+[data/metrics_phase4.json](data/metrics_phase4.json).
+
 ## Run it
 
 Phase 1 (numpy only):
@@ -124,12 +159,15 @@ src/evaluate_phase2.py Phase 2 run: train, export, quantise, score
 src/retrieval.py       Phase 3 TF-IDF retrieval, cited answers
 src/ask.py             Phase 3 command-line question answering
 src/evaluate_phase3.py Phase 3 run: labelled-question scores
+src/agent.py           Phase 4 bounded agent: planner, tools, audit
+src/evaluate_phase4.py Phase 4 run: labelled-task scores
 tests/                 reproducibility, leakage, negative-control,
                        ONNX-parity, quantisation and citation
-                       tests (25 total)
+                       tests (36 total)
 models/                exported ONNX models (generated, gitignored)
 data/metrics*.json     recorded results for the pinned seed
 data/questions.json    labelled retrieval questions
+data/agent_tasks.json  labelled agent tasks
 docs/EVIDENCE.md       measured numbers and how they were obtained
 docs/knowledge/        fault guide corpus for Phase 3
 ```
@@ -164,8 +202,10 @@ does not demonstrate GPU serving performance. Phase 3 retrieval is
 lexical TF-IDF over a small corpus I wrote myself: no embeddings, no
 language model, and the labelled questions are mine too, so the
 scores show the mechanism works rather than proving quality on real
-documentation. Later phases (bounded agent, serving) are planned but
-not in this repo yet.
+documentation. Phase 4's planner is keyword matching, not language
+understanding, and its only write tool saves a markdown report
+under reports/; it cannot run commands, send anything, or touch
+real hardware. Serving (Phase 5) is planned but not in this repo yet.
 
 Built with AI assistance; design, scope and acceptance checks are mine.
 Synthetic data only — no employer or customer material.
