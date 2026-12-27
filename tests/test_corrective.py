@@ -65,6 +65,8 @@ class Corrective(unittest.TestCase):
         self.assertEqual(response.json()["status"], "needs_approval")
         self.assertEqual(folder_snapshot("reports"), before)
 
+    @unittest.skipUnless(Path("models/mlp_int8.onnx").exists(),
+                         "ONNX artifact not generated yet")
     def test_backend_card(self):
         with tempfile.TemporaryDirectory() as folder:
             service = Service(log_path=Path(folder) / "x.db",
