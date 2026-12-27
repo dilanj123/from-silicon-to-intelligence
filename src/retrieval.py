@@ -175,13 +175,15 @@ def answer(question, index=None, top_k=3):
         index = Index(load_passages())
 
     results = index.search(question, top_k=top_k)
-    # One shared common word is not evidence. Require either two
-    # matched topic words or one very strong match.
+    # One shared word is not evidence, however strong: an
+    # out-of-scope question mentioning only "temperature" must be
+    # refused, not answered from the thermal passage. Require at
+    # least two matched topic words. (Lexical limit, stated in the
+    # README: two overlapping words can still mislead.)
     good = []
     for result in results:
-        strong = result["score"] >= 0.25
-        if result["score"] >= MIN_SCORE and (
-                result["matched_words"] >= 2 or strong):
+        if (result["score"] >= MIN_SCORE
+                and result["matched_words"] >= 2):
             good.append(result)
 
     if not good:

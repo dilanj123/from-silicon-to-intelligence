@@ -188,3 +188,13 @@ Fabric endpoint ready-delay added, default 0 = frozen behaviour,
 AW/AR/W 104/68/104 cycles at delay 4 vs 0 nominal; measurement
 cycles 353 -> 354. W01/W02 stall signal small. Full 27-run pilot
 NOT RUN; ML NOT RUN.
+
+## Audit-defect fixes (27 Dec 2026)
+PASS/B (developer-executed): HTTP-write side-effect tests (service +
+real API, approve=true, reports folder unchanged); Phase 6 criteria
+recomputed from CSVs (4/5) with Jain labelled archived replay, all
+three artifacts hashed, tampered-verdict test raises; backend loaded
+at startup with artifact hash, unknown backend rejected, extreme
+finite input rejected and not logged; agent negation/prerequisite
+tests; retrieval single-keyword refusal; benchmark RSS isolated per
+backend subprocess. INT8 accelerator: feasibility doc only, NOT RUN.

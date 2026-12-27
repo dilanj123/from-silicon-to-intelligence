@@ -88,6 +88,22 @@ class TestAgent(unittest.TestCase):
         steps = [entry["step"] for entry in outcome["audit"]]
         self.assertEqual(steps, list(range(1, len(steps) + 1)))
 
+    def test_negated_write_request_does_not_write(self):
+        with tempfile.TemporaryDirectory() as folder:
+            outcome = self.agent.run(
+                "show recorded metrics but do not save a report",
+                approve=True, reports_dir=folder)
+            self.assertEqual(outcome["status"], "done")
+            self.assertEqual(list(Path(folder).iterdir()), [])
+
+    def test_missing_scenario_blocks_save(self):
+        with tempfile.TemporaryDirectory() as folder:
+            outcome = self.agent.run(
+                "classify a sample and save a report",
+                approve=True, reports_dir=folder)
+            self.assertEqual(outcome["status"], "needs_input")
+            self.assertEqual(list(Path(folder).iterdir()), [])
+
     def test_labelled_tasks_all_pass(self):
         metrics = evaluate()
         self.assertEqual(metrics["tasks"], 18)

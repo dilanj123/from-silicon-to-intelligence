@@ -3,7 +3,8 @@
   "source_commit": "7bf79db",
   "artifact_hashes_ok": {
     "matched_median_of_five.csv": true,
-    "manager_aggregate_throughput_median.csv": true
+    "manager_aggregate_throughput_median.csv": true,
+    "d045_evaluation.json": true
   },
   "data_kind": "aggregated median-of-five simulation artifacts, not raw telemetry, no fault labels",
   "median_rows": 1178,
@@ -49,6 +50,38 @@
       "value": 0.999999973333334,
       "A_median": 0.999999973333334,
       "result": "PASS"
+    }
+  ],
+  "recomputed_criteria": [
+    {
+      "criterion": "W08 M2 read admission P99 <= 16 cycles",
+      "value": 16.0,
+      "result": "PASS",
+      "source": "recomputed_from_csv"
+    },
+    {
+      "criterion": "W08 M1 read+write throughput >= 10.07665 bytes/cycle",
+      "value": 6.340714321097736,
+      "result": "FAIL",
+      "source": "recomputed_from_csv"
+    },
+    {
+      "criterion": "W08 M0 read admission P99 <= 23 cycles",
+      "value": 17.0,
+      "result": "PASS",
+      "source": "recomputed_from_csv"
+    },
+    {
+      "criterion": "W08 M0 write admission P99 <= 29 cycles",
+      "value": 69.0,
+      "result": "FAIL",
+      "source": "recomputed_from_csv"
+    },
+    {
+      "criterion": "W12 median Jain grant-rate index >= 0.98",
+      "value": 0.999999973333334,
+      "result": "PASS",
+      "source": "archived_replay_not_in_csvs"
     }
   ],
   "architecture_verdict": "REJECT B",

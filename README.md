@@ -197,7 +197,7 @@ src/api.py             Phase 5 FastAPI HTTP API
 src/evaluate_phase5.py Phase 5 run: serving scores and latency
 tests/                 reproducibility, leakage, negative-control,
                        ONNX-parity, quantisation, citation, agent
-                       bounds and serving tests (45 total)
+                       bounds and serving tests
 Dockerfile             Phase 5 API container
 docker-compose.yml     run the API with one command
 requirements*.txt      numpy / Phase 2 / Phase 5 dependencies
@@ -258,7 +258,7 @@ MIT — see [LICENSE](LICENSE).
 - Baseline frozen in docs/BASELINE.md; historical metrics unchanged.
 - v2 grouped evaluation: unseen-seed test accuracy 0.9583 vs rules 0.7407; unseen-workload 0.9556; unknown combined faults abstained 0.5333 at validation-chosen threshold.
 - Inference benchmark (batch 1-270, p50/p95/p99, throughput, cold session, RSS, larger random-weight microbenchmark): data/metrics_benchmark.json. INT8 size win, no general speed claim.
-- API: HTTP agent writes denied even with approve=true (caller cannot self-approve); local CLI requires typed confirmation. Backends explicit: numpy / onnx_fp32 / onnx_int8 via Service(backend=...), /model identifies backend/precision.
+- API: HTTP agent writes denied even with approve=true (caller cannot self-approve), verified with filesystem side-effect tests; local CLI requires typed confirmation. Backends explicit: numpy / onnx_fp32 / onnx_int8 via Service(backend=...) or MODEL_BACKEND, loaded at startup (missing artifact fails, no silent fallback), /model reports loaded backend + artifact hash. Extreme finite inputs are rejected and not logged.
 - Docker smoke: PASS/B in this VM via Podman (VFS storage, cgroupfs, host networking; crun wrapper adding --no-new-keyring --no-pivot, egress-proxy CA mounted for pip). Image built from the repo Dockerfile, container ran, /health, /model and /metrics responded on port 8000. Docker daemon and docker-compose themselves were not tested; no production deployment claim.
 - Phase 6: feasibility gate only, no ML yet — docs/PHASE6_FEASIBILITY.md. Verdict conditional narrow GO for delta-P99 regression, NO-GO generalisable fault ML on current Fabric artifacts.
 - Tests: scripts/run_tests.sh light|full (full fails if mandatory deps missing).
@@ -289,3 +289,26 @@ frozen behaviour). A small smoke pilot (W01/W03/W02, delay 0 vs mean
 signal is in stall telemetry, not headline throughput. The full
 27-run pilot on the qualified host and any ML remain unauthorised.
 Operating conditions are not hardware faults.
+
+## Audit-defect fixes (27 Dec 2026 review)
+
+- HTTP-write regression test now exercises the real API/service and
+  asserts the reports folder is unchanged (the old assertion could
+  never fail).
+- Phase 6 hashes all three Fabric artifacts and recomputes four of
+  five frozen criteria from the CSVs; the W12 Jain criterion is
+  labelled archived replay (not in the CSVs). Tampering with the
+  archived verdict now raises instead of flipping REJECT B.
+- Serving loads the selected backend at startup, reuses the ONNX
+  session, and reports the artifact hash; unknown/missing backends
+  fail at startup. Extreme finite feature values are rejected.
+- Agent: negated write requests ("do not save") do not write, and a
+  save is blocked when a prerequisite tool needs input.
+- Retrieval: a single overlapping keyword no longer answers an
+  out-of-scope question (two matched topic words required); two
+  overlapping words can still mislead — lexical limit stands.
+- Benchmark memory is measured in an isolated subprocess per
+  backend (current-RSS baseline/peak), not a shared high-water mark.
+- INT8 accelerator integration is feasibility-only:
+  docs/INT8_ACCELERATOR_FEASIBILITY.md. No RTL modified, no speedup
+  claimed; the previously reported accelerator is unverified.

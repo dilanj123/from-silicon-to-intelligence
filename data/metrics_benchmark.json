@@ -7,154 +7,166 @@
   "boundary": "session.run only; preprocessing excluded, stated explicitly",
   "diagnostic_mlp_40_64_9": {
     "fp32": {
-      "cold_session_ms": 17.498,
+      "cold_session_ms": 7.665,
       "size_bytes": 13890,
       "batches": {
         "1": {
-          "p50_ms": 0.0093,
-          "p95_ms": 0.0118,
-          "p99_ms": 0.0525,
-          "throughput_per_s": 108003.0
+          "p50_ms": 0.0091,
+          "p95_ms": 0.0103,
+          "p99_ms": 0.0231,
+          "throughput_per_s": 110338.7
         },
         "8": {
-          "p50_ms": 0.0103,
-          "p95_ms": 0.0111,
-          "p99_ms": 0.0247,
-          "throughput_per_s": 779347.3
+          "p50_ms": 0.0102,
+          "p95_ms": 0.0112,
+          "p99_ms": 0.0249,
+          "throughput_per_s": 787750.5
         },
         "32": {
-          "p50_ms": 0.0134,
-          "p95_ms": 0.0139,
-          "p99_ms": 0.0235,
-          "throughput_per_s": 2388059.7
+          "p50_ms": 0.013,
+          "p95_ms": 0.0136,
+          "p99_ms": 0.025,
+          "throughput_per_s": 2452201.3
         },
         "128": {
-          "p50_ms": 0.0258,
-          "p95_ms": 0.029,
-          "p99_ms": 0.0431,
-          "throughput_per_s": 4966341.4
+          "p50_ms": 0.0255,
+          "p95_ms": 0.0347,
+          "p99_ms": 0.0379,
+          "throughput_per_s": 5025914.9
         },
         "270": {
-          "p50_ms": 0.0436,
-          "p95_ms": 0.0741,
-          "p99_ms": 0.0905,
-          "throughput_per_s": 6194720.7
+          "p50_ms": 0.0431,
+          "p95_ms": 0.0535,
+          "p99_ms": 0.0634,
+          "throughput_per_s": 6269592.5
         }
       },
-      "peak_rss_mb": 309.1
+      "peak_rss_mb": 60.4,
+      "baseline_rss_mb": 50.1,
+      "peak_rss_delta_mb": 10.3,
+      "memory_method": "isolated subprocess per backend; peak minus pre-session baseline"
     },
     "int8": {
-      "cold_session_ms": 4.078,
+      "cold_session_ms": 6.294,
       "size_bytes": 6654,
       "batches": {
         "1": {
-          "p50_ms": 0.011,
-          "p95_ms": 0.0119,
-          "p99_ms": 0.0294,
-          "throughput_per_s": 90690.6
+          "p50_ms": 0.0113,
+          "p95_ms": 0.0125,
+          "p99_ms": 0.0226,
+          "throughput_per_s": 88597.5
         },
         "8": {
-          "p50_ms": 0.0121,
-          "p95_ms": 0.0128,
-          "p99_ms": 0.0261,
-          "throughput_per_s": 663184.9
+          "p50_ms": 0.012,
+          "p95_ms": 0.0125,
+          "p99_ms": 0.0231,
+          "throughput_per_s": 665114.7
         },
         "32": {
-          "p50_ms": 0.0207,
-          "p95_ms": 0.0324,
-          "p99_ms": 0.0455,
-          "throughput_per_s": 1548062.5
+          "p50_ms": 0.0147,
+          "p95_ms": 0.015,
+          "p99_ms": 0.0251,
+          "throughput_per_s": 2175095.2
         },
         "128": {
-          "p50_ms": 0.0263,
-          "p95_ms": 0.0606,
-          "p99_ms": 0.0719,
-          "throughput_per_s": 4868864.0
+          "p50_ms": 0.0259,
+          "p95_ms": 0.035,
+          "p99_ms": 0.0804,
+          "throughput_per_s": 4949920.7
         },
         "270": {
-          "p50_ms": 0.0423,
-          "p95_ms": 0.0654,
-          "p99_ms": 0.1199,
-          "throughput_per_s": 6386980.0
+          "p50_ms": 0.0419,
+          "p95_ms": 0.0532,
+          "p99_ms": 0.0668,
+          "throughput_per_s": 6444990.8
         }
       },
-      "peak_rss_mb": 309.7
+      "peak_rss_mb": 60.9,
+      "baseline_rss_mb": 50.1,
+      "peak_rss_delta_mb": 10.8,
+      "memory_method": "isolated subprocess per backend; peak minus pre-session baseline"
     }
   },
   "larger_microbenchmark_40_512_512_9_random_weights": {
     "fp32": {
-      "cold_session_ms": 4.028,
+      "cold_session_ms": 10.13,
       "size_bytes": 1153815,
       "batches": {
         "1": {
-          "p50_ms": 0.0339,
-          "p95_ms": 0.0488,
-          "p99_ms": 0.0553,
-          "throughput_per_s": 29484.6
+          "p50_ms": 0.0332,
+          "p95_ms": 0.0506,
+          "p99_ms": 0.086,
+          "throughput_per_s": 30111.4
         },
         "8": {
-          "p50_ms": 0.0707,
-          "p95_ms": 0.0856,
-          "p99_ms": 0.0943,
-          "throughput_per_s": 113095.8
+          "p50_ms": 0.07,
+          "p95_ms": 0.0829,
+          "p99_ms": 0.0921,
+          "throughput_per_s": 114284.9
         },
         "32": {
-          "p50_ms": 0.1921,
-          "p95_ms": 0.2216,
-          "p99_ms": 0.2714,
-          "throughput_per_s": 166602.9
+          "p50_ms": 0.1912,
+          "p95_ms": 0.2128,
+          "p99_ms": 0.2201,
+          "throughput_per_s": 167396.8
         },
         "128": {
-          "p50_ms": 0.7046,
-          "p95_ms": 0.8114,
-          "p99_ms": 0.9335,
-          "throughput_per_s": 181663.0
+          "p50_ms": 0.6984,
+          "p95_ms": 0.7318,
+          "p99_ms": 0.7997,
+          "throughput_per_s": 183288.1
         },
         "270": {
-          "p50_ms": 1.4589,
-          "p95_ms": 1.6106,
-          "p99_ms": 1.7183,
-          "throughput_per_s": 185076.9
+          "p50_ms": 1.444,
+          "p95_ms": 1.5042,
+          "p99_ms": 1.8441,
+          "throughput_per_s": 186985.9
         }
       },
-      "peak_rss_mb": 313.3
+      "peak_rss_mb": 63.9,
+      "baseline_rss_mb": 50.1,
+      "peak_rss_delta_mb": 13.8,
+      "memory_method": "isolated subprocess per backend; peak minus pre-session baseline"
     },
     "int8": {
-      "cold_session_ms": 2.283,
+      "cold_session_ms": 7.396,
       "size_bytes": 295134,
       "batches": {
         "1": {
-          "p50_ms": 0.0179,
-          "p95_ms": 0.0192,
-          "p99_ms": 0.0365,
-          "throughput_per_s": 56017.7
+          "p50_ms": 0.0178,
+          "p95_ms": 0.0211,
+          "p99_ms": 0.0349,
+          "throughput_per_s": 56031.8
         },
         "8": {
-          "p50_ms": 0.0286,
-          "p95_ms": 0.0389,
-          "p99_ms": 0.0408,
-          "throughput_per_s": 279251.6
+          "p50_ms": 0.0282,
+          "p95_ms": 0.0296,
+          "p99_ms": 0.0439,
+          "throughput_per_s": 284065.7
         },
         "32": {
-          "p50_ms": 0.0735,
-          "p95_ms": 0.113,
-          "p99_ms": 0.1941,
-          "throughput_per_s": 435492.7
+          "p50_ms": 0.0728,
+          "p95_ms": 0.0844,
+          "p99_ms": 0.0942,
+          "throughput_per_s": 439445.7
         },
         "128": {
-          "p50_ms": 0.2591,
-          "p95_ms": 0.3331,
-          "p99_ms": 0.5791,
-          "throughput_per_s": 494011.1
+          "p50_ms": 0.2548,
+          "p95_ms": 0.2882,
+          "p99_ms": 0.4438,
+          "throughput_per_s": 502339.0
         },
         "270": {
-          "p50_ms": 0.5429,
-          "p95_ms": 0.6376,
-          "p99_ms": 0.8413,
-          "throughput_per_s": 497307.2
+          "p50_ms": 0.536,
+          "p95_ms": 0.5827,
+          "p99_ms": 0.7438,
+          "throughput_per_s": 503759.5
         }
       },
-      "peak_rss_mb": 313.3
+      "peak_rss_mb": 62.5,
+      "baseline_rss_mb": 50.0,
+      "peak_rss_delta_mb": 12.5,
+      "memory_method": "isolated subprocess per backend; peak minus pre-session baseline"
     },
     "note": "microbenchmark only, not a better diagnostic model; random weights"
   },

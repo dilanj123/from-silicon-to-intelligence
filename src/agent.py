@@ -94,7 +94,14 @@ def plan(request):
         tools.append("search_fault_guide")
     if "metric" in text or "accuracy" in text or "results" in text:
         tools.append("recorded_metrics")
-    if "save" in text or "write a report" in text:
+    # A negated write request must not write: "do not save a
+    # report" contains "save" but means the opposite.
+    negated_write = any(phrase in text for phrase in (
+        "do not save", "don't save", "dont save", "never save",
+        "do not write", "don't write", "without saving",
+        "no report", "not save"))
+    if not negated_write and ("save" in text
+                              or "write a report" in text):
         tools.append("save_report")
 
     return tools
@@ -194,6 +201,7 @@ class Agent:
         scenario = find_scenario(request)
         lines = []
         status = "done"
+        prerequisite_failed = False
 
         for step, tool in enumerate(tools, start=1):
             if step > MAX_STEPS:
@@ -219,6 +227,7 @@ class Agent:
                         "Which scenario? Name one of: "
                         + ", ".join(CLASSES) + ".")
                     status = "needs_input"
+                    prerequisite_failed = True
                     continue
                 result = self.classify_sample(scenario)
                 lines.append(
@@ -235,6 +244,17 @@ class Agent:
             elif tool == "recorded_metrics":
                 result = self.recorded_metrics()
                 lines.append(f"Recorded metrics: {result}")
+            elif tool == "save_report" and (
+                    prerequisite_failed or not lines):
+                # Never write a report for a request that is still
+                # missing input, or with no content gathered.
+                audit.append({"step": step, "tool": tool,
+                              "status": "blocked_prerequisite"})
+                lines.append(
+                    "Nothing was written: the request is incomplete.")
+                if status == "done":
+                    status = "needs_input"
+                continue
             elif tool == "save_report":
                 result = self.save_report(
                     report_name, "\n\n".join(lines) + "\n",

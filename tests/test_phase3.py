@@ -50,6 +50,14 @@ class TestRetrieval(unittest.TestCase):
             self.assertTrue(result["refused"], question)
             self.assertEqual(result["passages"], [])
 
+    def test_single_overlapping_keyword_is_refused(self):
+        # One shared word ("temperature") is not evidence.
+        for question in ("What temperature should I bake bread at?",
+                         "What is the weather forecast for "
+                         "temperature tomorrow?"):
+            result = answer(question, index=self.index)
+            self.assertTrue(result["refused"], question)
+
     def test_empty_question_is_refused(self):
         self.assertTrue(answer("", index=self.index)["refused"])
         self.assertTrue(answer("the and of", index=self.index)["refused"])

@@ -22,6 +22,10 @@ EXPECTED_HASHES = {
         "428b76fc87169d6b83232595ffa198487f48df3125e2407b7890da6761ec5bca",
     "manager_aggregate_throughput_median.csv":
         "0dcf7a25e5d335286390ed0438c8eda21b3c8c30b75f472293cd7729013a5b5f",
+    # The archived verdict record is hashed too: tampering with a
+    # recorded PASS/FAIL must not change the reproduced verdict.
+    "d045_evaluation.json":
+        "ac696a9d265df8778653494632e8cee80a868938d2b2dae4db0a97c8f93d6c10",
 }
 
 
@@ -68,6 +72,56 @@ def duplicate_workloads(rows):
     return pairs
 
 
+def recompute_criteria(rows, throughput, archived):
+    """Recompute the frozen D045 criteria from the CSV numbers.
+
+    Four criteria can be checked from the pinned CSVs. The W12 Jain
+    fairness index is not in either CSV, so that one is replayed from
+    the archived record and labelled as such -- it is not presented
+    as independently recomputed. Any mismatch between a recomputed
+    value/result and the archived record raises, so a tampered
+    evaluation file cannot flip the verdict.
+    """
+    def admission(workload, manager, direction):
+        return admission_p99(rows, workload, manager, direction)[1]
+
+    w08_m1 = [r for r in throughput
+              if r["workload"] == "W08" and int(r["manager"]) == 1][0]
+    checks = [
+        ("W08 M2 read admission P99 <= 16 cycles",
+         admission("W08", 2, "read"), lambda v: v <= 16),
+        ("W08 M1 read+write throughput >= 10.07665 bytes/cycle",
+         float(w08_m1["B_median_bytes_per_cycle"]),
+         lambda v: v >= 10.07665),
+        ("W08 M0 read admission P99 <= 23 cycles",
+         admission("W08", 0, "read"), lambda v: v <= 23),
+        ("W08 M0 write admission P99 <= 29 cycles",
+         admission("W08", 0, "write"), lambda v: v <= 29),
+    ]
+    archived_by_name = {c["criterion"]: c for c in archived}
+    recomputed = []
+    for name, value, passes in checks:
+        result = "PASS" if passes(value) else "FAIL"
+        record = archived_by_name.get(name)
+        if record is None:
+            raise ValueError(f"archived criterion missing: {name}")
+        if abs(float(record["value"]) - value) > 1e-9:
+            raise ValueError(
+                f"archived value for {name!r} does not match CSVs")
+        if record["result"] != result:
+            raise ValueError(
+                f"archived result for {name!r} does not match CSVs")
+        recomputed.append({"criterion": name, "value": value,
+                           "result": result, "source": "recomputed_from_csv"})
+    for record in archived:
+        if record["criterion"] not in {c[0] for c in checks}:
+            recomputed.append({
+                "criterion": record["criterion"],
+                "value": record["value"], "result": record["result"],
+                "source": "archived_replay_not_in_csvs"})
+    return recomputed
+
+
 def analyse(folder=DATA):
     hashes = check_hashes(folder)
     if not all(hashes.values()):
@@ -96,7 +150,9 @@ def analyse(folder=DATA):
         f"({float(w08_m1['percent_delta_vs_A']):.1f} percent; the CSV "
         "percent column is in percent units, not fractions).")
 
-    verdict = "REJECT B" if any(c["result"] == "FAIL" for c in criteria) else "ACCEPT B"
+    recomputed = recompute_criteria(rows, throughput, criteria)
+    verdict = ("REJECT B" if any(c["result"] == "FAIL" for c in recomputed)
+               else "ACCEPT B")
     return {
         "source_repo": "dilanj123/fabric-under-pressure",
         "source_commit": SOURCE_COMMIT,
@@ -107,6 +163,7 @@ def analyse(folder=DATA):
         "duplicate_workload_pairs": duplicate_workloads(rows),
         "findings": findings,
         "frozen_criteria": criteria,
+        "recomputed_criteria": recomputed,
         "architecture_verdict": verdict,
         "ml_status": "BLOCKED pending prospectively designed RTL telemetry "
                      "with independent ground truth; see PHASE6_FEASIBILITY.md",

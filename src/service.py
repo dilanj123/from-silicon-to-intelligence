@@ -7,6 +7,7 @@ the service starts. Every prediction is logged to a small SQLite
 database with its latency, so there is a record of what was served.
 """
 
+import hashlib
 import json
 import sqlite3
 import time
@@ -22,12 +23,43 @@ from .retrieval import Index, answer, load_passages
 
 MODEL_VERSION = "softmax-phase1-seed20261227"
 LOG_PATH = Path("data/predictions.db")
+BACKENDS = ("numpy", "onnx_fp32", "onnx_int8")
+ONNX_PATHS = {"onnx_fp32": Path("models/mlp_fp32.onnx"),
+              "onnx_int8": Path("models/mlp_int8.onnx")}
+# Window features come from traces clipped to [-0.2, 1.6], so means,
+# p95 and max sit in that range, std below ~1 and slope within
+# [-1.8, 1.8]. Anything far outside is not a plausible feature row;
+# rejecting it also stops overflow turning into NaN confidence.
+MAX_FEATURE_ABS = 10.0
 
 
 class Service:
     """Trains the model once and answers prediction requests."""
 
     def __init__(self, log_path=LOG_PATH, backend="numpy"):
+        if backend not in BACKENDS:
+            raise ValueError(f"unknown backend {backend!r}; "
+                             f"choose one of {BACKENDS}")
+        self.backend = backend
+        self.session = None
+        self.artifact_path = None
+        self.artifact_hash = None
+        if backend in ONNX_PATHS:
+            # Load once at startup and fail loudly if the artifact is
+            # missing: /model must never advertise an ONNX backend
+            # that is not actually loaded, and there is no silent
+            # fallback to numpy.
+            path = ONNX_PATHS[backend]
+            if not path.exists():
+                raise ValueError(
+                    f"backend model missing: {path}; "
+                    "run python3 -m src.evaluate_phase2")
+            import onnxruntime as ort
+            self.session = ort.InferenceSession(
+                str(path), providers=["CPUExecutionProvider"])
+            self.artifact_path = str(path)
+            self.artifact_hash = hashlib.sha256(
+                path.read_bytes()).hexdigest()
         traces, labels, groups = generate()
         feature_rows = features(traces)
         train_rows, _ = group_split(labels, groups)
@@ -39,7 +71,6 @@ class Service:
         # Training feature averages, kept for the drift check.
         self.train_feature_mean = feature_rows[train_rows].mean(axis=0)
         self.train_feature_std = feature_rows[train_rows].std(axis=0) + 1e-9
-        self.backend = backend
         self.index = Index(load_passages())
         self.agent = Agent(index=self.index)
         self.log_path = Path(log_path)
@@ -67,7 +98,11 @@ class Service:
             "model_version": MODEL_VERSION,
             "model_type": self.backend,
             "backend": self.backend,
-            "precision": {"numpy":"float64","onnx_fp32":"fp32","onnx_int8":"int8-dynamic"}[self.backend],
+            "precision": {"numpy": "float64", "onnx_fp32": "fp32",
+                          "onnx_int8": "int8-dynamic"}[self.backend],
+            "backend_loaded": True,
+            "artifact_path": self.artifact_path,
+            "artifact_hash_sha256": self.artifact_hash,
             "preprocessing_version": "window-features-v1",
             "http_writes": "disabled; local CLI confirmation only",
             "training_data": "synthetic traces, seed 20261227",
@@ -85,12 +120,21 @@ class Service:
             raise ValueError(
                 f"expected {len(FEATURE_NAMES)} features, "
                 f"got {len(feature_row)}")
-        if not all(np.isfinite(feature_row)):
+        values = np.array(feature_row, dtype=float)
+        if not np.all(np.isfinite(values)):
             raise ValueError("features must be finite numbers")
+        if np.max(np.abs(values)) > MAX_FEATURE_ABS:
+            raise ValueError(
+                "features outside plausible window-statistic range "
+                f"(abs <= {MAX_FEATURE_ABS}); rejected, not logged")
 
         start = time.perf_counter()
         row = np.array([feature_row], dtype=float)
         probabilities = self._backend_probabilities(row)[0]
+        if (not np.all(np.isfinite(probabilities))
+                or abs(float(probabilities.sum()) - 1.0) > 1e-6):
+            raise ValueError("model produced invalid probabilities; "
+                             "prediction rejected, not logged")
         best = int(probabilities.argmax())
         latency_ms = (time.perf_counter() - start) * 1000
 
@@ -118,12 +162,9 @@ class Service:
     def _backend_probabilities(self, row):
         if self.backend == "numpy":
             return self.classifier.predict_proba(row)
-        path = "models/mlp_fp32.onnx" if self.backend == "onnx_fp32" else "models/mlp_int8.onnx"
-        import onnxruntime as ort
-        if not Path(path).exists():
-            raise ValueError(f"backend model missing: {path}; run python3 -m src.evaluate_phase2")
-        session = ort.InferenceSession(path, providers=["CPUExecutionProvider"])
-        scores = session.run(None, {"features": row.astype("float32")})[0]
+        # Session was created and the artifact hashed at startup.
+        scores = self.session.run(
+            None, {"features": row.astype("float32")})[0]
         scores = scores - scores.max(axis=1, keepdims=True)
         exp = np.exp(scores); return exp / exp.sum(axis=1, keepdims=True)
 
@@ -134,8 +175,10 @@ class Service:
         the model trained on, predictions should be trusted less.
         """
         z_scores = np.abs(
-            (np.array(feature_row) - self.train_feature_mean)
-            / self.train_feature_std)
+            (np.array(feature_row, dtype=float)
+             - self.train_feature_mean) / self.train_feature_std)
+        if not np.all(np.isfinite(z_scores)):
+            raise ValueError("drift check produced non-finite values")
         return {
             "max_abs_z": round(float(z_scores.max()), 3),
             "mean_abs_z": round(float(z_scores.mean()), 3),
@@ -145,9 +188,11 @@ class Service:
     def ask(self, question):
         return answer(question, index=self.index)
 
-    def run_agent(self, request, approve=False):
-        # HTTP callers cannot approve their own write: writes disabled via API.
-        return self.agent.run(request, approve=False, allow_write=False)
+    def run_agent(self, request, approve=False, reports_dir="reports"):
+        # HTTP callers cannot approve their own write: writes are
+        # disabled on this path whatever approve says.
+        return self.agent.run(request, approve=False, allow_write=False,
+                              reports_dir=reports_dir)
 
     def recorded_metrics(self):
         """Headline numbers from every recorded phase run."""

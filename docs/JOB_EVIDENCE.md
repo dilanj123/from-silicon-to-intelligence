@@ -9,17 +9,17 @@ Anything not listed here is not claimed.
 | Skill area | Evidence in this repo |
 |---|---|
 | Python | All phases; plain, tested code in `src/` |
-| ML pipeline | Synthetic generator, group-disjoint split, train-only scaler, rule baseline vs classifier ([metrics.json](../data/metrics.json)) |
+| ML pipeline | Synthetic generator; v2 run-grouped train/val/frozen-test split (648/216/216), train-only scaler, rule baseline vs classifier ([metrics_v2.json](../data/metrics_v2.json)); Phase 1 historical split was unique-group-per-trace and is labelled as such |
 | PyTorch | MLP training, held-out scoring (`src/pytorch_mlp.py`) |
 | Inference optimisation | ONNX export, INT8 dynamic quantisation, size/latency measured honestly — smaller, not faster at this scale ([metrics_phase2.json](../data/metrics_phase2.json)) |
 | Retrieval / RAG half | TF-IDF, extractive quoted answers with file:line citations, refusals ([metrics_phase3.json](../data/metrics_phase3.json)) |
 | Agents with guardrails | Allowlisted tools, approval gate, step cap, audit, injection refusal ([metrics_phase4.json](../data/metrics_phase4.json)) |
-| Serving / APIs | FastAPI endpoints, request validation, health and model-card endpoints (`src/api.py`) |
+| Serving / APIs | FastAPI endpoints, request validation, explicit numpy/ONNX FP32/INT8 backends loaded at startup with artifact hash in `/model`, HTTP writes disabled (`src/api.py`, `src/service.py`) |
 | MLOps basics | Model version + data hash, prediction logging to SQLite, drift flag, recorded metrics per phase ([metrics_phase5.json](../data/metrics_phase5.json)) |
-| Docker | `Dockerfile` and `docker-compose.yml` |
-| Testing | 45 tests across phases, including leakage, negative-control, citation-verbatim, approval and validation tests |
+| Docker | Image built from `Dockerfile`, smoke-tested under Podman in a VM (PASS/B); Docker daemon/compose not tested, no production claim |
+| Testing | Full-profile suite (see README for current count), including leakage, negative-control, citation-verbatim, HTTP-write side-effect, tampered-artifact and validation tests |
 | RTL artifact analysis | Phase 6 pinned Fabric artifacts, hash-verified A/B reproduction, duplicate detection (`src/rtl_telemetry.py`) |
-| Experiment design | Phase 7A prospective RTL pilot design, leakage/independence boundaries, manifest validation (`docs/PHASE7_EXPERIMENT_DESIGN.md`); execution blocked, no ML claim |
+| Experiment design | Phase 7A prospective RTL pilot design, leakage/independence boundaries, manifest validation (`docs/PHASE7_EXPERIMENT_DESIGN.md`); smoke pilot 6/6 on unqualified host, full pilot unauthorised, no ML claim |
 | Hardware domain | Scenarios modelled on parser/coherence/FIFO behaviour; links to RTL repos in the README |
 
 ## Not shown — do not read these into the project

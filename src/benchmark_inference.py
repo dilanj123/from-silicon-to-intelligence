@@ -1,12 +1,24 @@
 """Controlled CPU FP32 vs INT8 benchmark: diagnostic MLP + larger microbenchmark."""
-import json, os, platform, resource, statistics, time
+import json, os, platform, resource, statistics, subprocess, sys, time
 import numpy as np, onnxruntime as ort
 from .generator import features, generate
 from .models import group_split
 
-def bench(path, rows, batch_sizes=(1,8,32,128,270), repeats=100):
+def current_rss_mb():
+    """Current resident memory. (ru_maxrss is a high-water mark and
+    can inherit the parent process peak, so it is not used here.)"""
+    try:
+        for line in open("/proc/self/status"):
+            if line.startswith("VmRSS:"):
+                return round(int(line.split()[1])/1024,1)
+    except OSError:
+        pass
+    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,1)
+
+def _bench_in_process(path, rows, batch_sizes=(1,8,32,128,270), repeats=100):
     start=time.perf_counter(); opts=ort.SessionOptions(); opts.intra_op_num_threads=1; opts.inter_op_num_threads=1
     session=ort.InferenceSession(path,opts,providers=["CPUExecutionProvider"]); cold=(time.perf_counter()-start)*1000
+    peak_rss=current_rss_mb()
     out={"cold_session_ms":round(cold,3),"size_bytes":os.path.getsize(path),"batches":{}}
     for batch in batch_sizes:
         data=np.tile(rows,(int(np.ceil(batch/len(rows))),1))[:batch].astype(np.float32)
@@ -17,7 +29,33 @@ def bench(path, rows, batch_sizes=(1,8,32,128,270), repeats=100):
         times.sort(); median=statistics.median(times)
         out["batches"][str(batch)]={"p50_ms":round(median,4),"p95_ms":round(times[int(.95*len(times))-1],4),
           "p99_ms":round(times[int(.99*len(times))-1],4),"throughput_per_s":round(batch/(median/1000),1)}
-    out["peak_rss_mb"]=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,1); return out
+    out["peak_rss_mb"]=max(peak_rss,current_rss_mb()); return out
+
+def bench(path, rows, batch_sizes=(1,8,32,128,270), repeats=100):
+    """Benchmark one model in a fresh subprocess.
+
+    Peak RSS is a process high-water mark, so measuring FP32 then
+    INT8 in one process attributes the first model's peak to the
+    second. Each backend therefore runs isolated; the worker
+    regenerates the same pinned rows and reports its own baseline
+    (before session creation) and peak RSS.
+    """
+    cmd=[sys.executable,"-m","src.benchmark_inference","--worker",path,
+         ",".join(str(b) for b in batch_sizes),str(repeats)]
+    # Rows go over stdin so the worker does not regenerate data
+    # (which would set its RSS peak before the session exists).
+    done=subprocess.run(cmd,input=json.dumps(np.asarray(rows).tolist()),
+                        capture_output=True,text=True,check=True)
+    return json.loads(done.stdout.strip().splitlines()[-1])
+
+def _worker(path, batch_sizes, repeats):
+    rows=np.array(json.loads(sys.stdin.read()),dtype=np.float32)
+    baseline=current_rss_mb()
+    out=_bench_in_process(path,rows,batch_sizes,repeats)
+    out["baseline_rss_mb"]=baseline
+    out["peak_rss_delta_mb"]=round(out["peak_rss_mb"]-baseline,1)
+    out["memory_method"]="isolated subprocess per backend; peak minus pre-session baseline"
+    print(json.dumps(out))
 
 def make_large():
     import torch
@@ -43,4 +81,8 @@ def run():
       "larger_microbenchmark_40_512_512_9_random_weights":{"fp32":bench("models/large_fp32.onnx",rows[test]),"int8":bench("models/large_int8.onnx",rows[test]),
         "note":"microbenchmark only, not a better diagnostic model; random weights"},
       "limits":["CPU only, no GPU claim","tiny diagnostic model overhead-dominated"]}
-if __name__=="__main__": print(json.dumps(run(),indent=2))
+if __name__=="__main__":
+    if len(sys.argv)>1 and sys.argv[1]=="--worker":
+        _worker(sys.argv[2],tuple(int(b) for b in sys.argv[3].split(",")),int(sys.argv[4]))
+    else:
+        print(json.dumps(run(),indent=2))

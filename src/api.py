@@ -14,6 +14,8 @@ Endpoints:
     GET  /metrics   recorded results from every phase
 """
 
+import os
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
@@ -21,7 +23,10 @@ from .service import Service
 
 
 app = FastAPI(title="from-silicon-to-intelligence")
-service = Service()
+# Backend is explicit configuration, defaulting to the numpy
+# reference model. MODEL_BACKEND=onnx_fp32|onnx_int8 fails at
+# startup if that artifact is missing (no silent fallback).
+service = Service(backend=os.environ.get("MODEL_BACKEND", "numpy"))
 
 
 class PredictRequest(BaseModel):
