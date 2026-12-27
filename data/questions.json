@@ -1,0 +1,138 @@
+[
+ {
+  "expected": "Benign operation",
+  "question": "What does normal telemetry with no drift look like?"
+ },
+ {
+  "expected": "Benign workload shift",
+  "question": "Throughput went up and latency fell after a workload change, is that a fault?"
+ },
+ {
+  "expected": "Benign workload shift",
+  "question": "Why must a harmless workload change not be reported as a fault?"
+ },
+ {
+  "expected": "Parser backpressure",
+  "question": "Stalls and FIFO occupancy climb because the parser cannot accept work, what is happening?"
+ },
+ {
+  "expected": "Parser backpressure",
+  "question": "What does backpressure mean between pipeline stages?"
+ },
+ {
+  "expected": "Book hazard",
+  "question": "Operations wait on an earlier update to the same entry, which scenario is that?"
+ },
+ {
+  "expected": "Book hazard",
+  "question": "Why do stalls cluster on one symbol while other entries progress?"
+ },
+ {
+  "expected": "Coherence thrash",
+  "question": "Cache lines keep bouncing between cores and misses rise, what should I check?"
+ },
+ {
+  "expected": "Coherence thrash",
+  "question": "What is false sharing in MESI coherence?"
+ },
+ {
+  "expected": "FIFO overflow risk",
+  "question": "The queue is nearly full because the producer writes faster than the consumer reads"
+ },
+ {
+  "expected": "FIFO overflow risk",
+  "question": "What high-water mark shows a FIFO might overflow?"
+ },
+ {
+  "expected": "Timing marginality",
+  "question": "Slack is near zero, could a small voltage change cause failures?"
+ },
+ {
+  "expected": "Timing marginality",
+  "question": "What does timing slack mean for a clock deadline?"
+ },
+ {
+  "expected": "Thermal throttle",
+  "question": "Temperature rises and the system slows itself down to limit heat"
+ },
+ {
+  "expected": "Thermal throttle",
+  "question": "Performance recovers as the device cools, what was happening?"
+ },
+ {
+  "expected": "Sensor drift",
+  "question": "Sensor readings slowly move away from the true value, how do I check?"
+ },
+ {
+  "expected": "Sensor drift",
+  "question": "Why should I never tune the system to match a drifting sensor?"
+ },
+ {
+  "expected": "Leakage controls",
+  "question": "How do group-disjoint splits and a train-only scaler stop leakage?"
+ },
+ {
+  "expected": "Leakage controls",
+  "question": "My held-out score looks too good, what should I check first?"
+ },
+ {
+  "expected": "INT8 quantisation",
+  "question": "Why was INT8 smaller but not faster on CPU?"
+ },
+ {
+  "expected": "INT8 quantisation",
+  "question": "Does dynamic quantisation need calibration data?"
+ },
+ {
+  "expected": "Cited retrieval",
+  "question": "How does cited retrieval avoid quoting things not in the corpus?"
+ },
+ {
+  "expected": "Cited retrieval",
+  "question": "What do TF-IDF and cosine similarity do when ranking passages?"
+ },
+ {
+  "question": "The chip slows down when it gets hot, why?",
+  "expected": "Thermal throttle"
+ },
+ {
+  "question": "Work is backing up because the next stage is too slow",
+  "expected": "Parser backpressure"
+ },
+ {
+  "question": "Two cores keep fighting over the same cache line",
+  "expected": "Coherence thrash"
+ },
+ {
+  "question": "The measurements themselves are lying and getting worse",
+  "expected": "Sensor drift"
+ },
+ {
+  "question": "How do I shrink the model file using 8-bit weights?",
+  "expected": "INT8 quantisation"
+ },
+ {
+  "question": "Show me answers backed by sources I can check",
+  "expected": "Cited retrieval"
+ },
+ {
+  "question": "Deadlines are nearly being missed at high frequency",
+  "expected": "Timing marginality"
+ },
+ {
+  "question": "Buffer space is running out",
+  "expected": "FIFO overflow risk"
+ },
+ {
+  "expected": null,
+  "question": "What is the capital of France?"
+ },
+ {
+  "expected": null,
+  "question": "How do I bake sourdough bread at home?"
+ },
+ {
+  "expected": null,
+  "question": "Who won the football match last night?"
+ }
+]

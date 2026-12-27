@@ -81,3 +81,33 @@ and 40 window features as Phase 1. Full record:
   pipeline, not real hardware. MLP barely beats linear softmax,
   so classes are mostly linearly separable in feature space.
 - Dynamic INT8 on CPU only; no GPU or production-serving claim.
+
+## Phase 3
+
+Cited retrieval over docs/knowledge/fault-guide.md: 12 passages
+written for this project (9 scenarios, leakage, quantisation,
+retrieval), each with public references for further reading where
+relevant. TF-IDF + cosine similarity, standard library only.
+Answers are extractive quotes with file:line citations; weak matches
+are refused. Full record: data/metrics_phase3.json.
+
+### Labelled questions (data/questions.json)
+- 31 answerable, 3 out-of-scope, written alongside the corpus
+- Top-1 accuracy 0.9355, recall@3 1.0, mean reciprocal rank 0.9624
+- Refusal accuracy 1.0 (3/3)
+- Top-1 misses: "hot" does not match "temperature" (thermal ranked
+  3rd); "buffer" does not match "FIFO" (FIFO ranked 2nd). Lexical
+  retrieval has no synonym knowledge; embeddings would be the fix.
+
+### Tests
+- 25/25 unittest pass with Phase 2 deps (10 + 6 + 9). Phase 3 tests
+  include: every quoted sentence appears word for word inside the
+  cited lines, out-of-scope and empty questions refused, ranking
+  deterministic, recorded metrics match a fresh run.
+
+### Honest limits
+- Corpus and questions share an author, so scores are a sanity
+  check, not a benchmark. 12 passages is a toy corpus.
+- No embeddings, no language model, no generative answer. This is
+  the retrieval half of RAG, done extractively so citations are
+  exact by construction.

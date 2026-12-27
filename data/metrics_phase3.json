@@ -1,0 +1,339 @@
+{
+  "corpus_passages": 12,
+  "answerable_questions": 31,
+  "unanswerable_questions": 3,
+  "top1_accuracy": 0.9355,
+  "recall_at_3": 1.0,
+  "mean_reciprocal_rank": 0.9624,
+  "refusal_accuracy": 1.0,
+  "details": [
+    {
+      "question": "What does normal telemetry with no drift look like?",
+      "expected": "Benign operation",
+      "returned": [
+        "Benign operation",
+        "Sensor drift",
+        "Leakage controls"
+      ],
+      "best_score": 0.3366
+    },
+    {
+      "question": "Throughput went up and latency fell after a workload change, is that a fault?",
+      "expected": "Benign workload shift",
+      "returned": [
+        "Benign workload shift",
+        "Benign operation",
+        "Timing marginality"
+      ],
+      "best_score": 0.3524
+    },
+    {
+      "question": "Why must a harmless workload change not be reported as a fault?",
+      "expected": "Benign workload shift",
+      "returned": [
+        "Benign workload shift",
+        "Timing marginality",
+        "Benign operation"
+      ],
+      "best_score": 0.4265
+    },
+    {
+      "question": "Stalls and FIFO occupancy climb because the parser cannot accept work, what is happening?",
+      "expected": "Parser backpressure",
+      "returned": [
+        "Parser backpressure",
+        "Book hazard",
+        "Benign workload shift"
+      ],
+      "best_score": 0.4272
+    },
+    {
+      "question": "What does backpressure mean between pipeline stages?",
+      "expected": "Parser backpressure",
+      "returned": [
+        "Parser backpressure",
+        "Coherence thrash",
+        "Timing marginality"
+      ],
+      "best_score": 0.3338
+    },
+    {
+      "question": "Operations wait on an earlier update to the same entry, which scenario is that?",
+      "expected": "Book hazard",
+      "returned": [
+        "Book hazard",
+        "Benign operation",
+        "Leakage controls"
+      ],
+      "best_score": 0.4192
+    },
+    {
+      "question": "Why do stalls cluster on one symbol while other entries progress?",
+      "expected": "Book hazard",
+      "returned": [
+        "Book hazard",
+        "FIFO overflow risk",
+        "Coherence thrash"
+      ],
+      "best_score": 0.3725
+    },
+    {
+      "question": "Cache lines keep bouncing between cores and misses rise, what should I check?",
+      "expected": "Coherence thrash",
+      "returned": [
+        "Coherence thrash",
+        "Timing marginality",
+        "Benign operation"
+      ],
+      "best_score": 0.4741
+    },
+    {
+      "question": "What is false sharing in MESI coherence?",
+      "expected": "Coherence thrash",
+      "returned": [
+        "Coherence thrash",
+        "Benign operation",
+        "Benign workload shift"
+      ],
+      "best_score": 0.2951
+    },
+    {
+      "question": "The queue is nearly full because the producer writes faster than the consumer reads",
+      "expected": "FIFO overflow risk",
+      "returned": [
+        "FIFO overflow risk",
+        "Coherence thrash",
+        "Book hazard"
+      ],
+      "best_score": 0.4306
+    },
+    {
+      "question": "What high-water mark shows a FIFO might overflow?",
+      "expected": "FIFO overflow risk",
+      "returned": [
+        "FIFO overflow risk",
+        "Benign workload shift",
+        "Benign operation"
+      ],
+      "best_score": 0.3878
+    },
+    {
+      "question": "Slack is near zero, could a small voltage change cause failures?",
+      "expected": "Timing marginality",
+      "returned": [
+        "Timing marginality",
+        "Benign workload shift",
+        "Benign operation"
+      ],
+      "best_score": 0.517
+    },
+    {
+      "question": "What does timing slack mean for a clock deadline?",
+      "expected": "Timing marginality",
+      "returned": [
+        "Timing marginality",
+        "Benign operation",
+        "Sensor drift"
+      ],
+      "best_score": 0.4684
+    },
+    {
+      "question": "Temperature rises and the system slows itself down to limit heat",
+      "expected": "Thermal throttle",
+      "returned": [
+        "Thermal throttle",
+        "Parser backpressure",
+        "Benign operation"
+      ],
+      "best_score": 0.3929
+    },
+    {
+      "question": "Performance recovers as the device cools, what was happening?",
+      "expected": "Thermal throttle",
+      "returned": [
+        "Thermal throttle",
+        "INT8 quantisation",
+        "Benign operation"
+      ],
+      "best_score": 0.3163
+    },
+    {
+      "question": "Sensor readings slowly move away from the true value, how do I check?",
+      "expected": "Sensor drift",
+      "returned": [
+        "Sensor drift",
+        "Benign operation",
+        "Thermal throttle"
+      ],
+      "best_score": 0.5144
+    },
+    {
+      "question": "Why should I never tune the system to match a drifting sensor?",
+      "expected": "Sensor drift",
+      "returned": [
+        "Sensor drift",
+        "Benign operation",
+        "Thermal throttle"
+      ],
+      "best_score": 0.453
+    },
+    {
+      "question": "How do group-disjoint splits and a train-only scaler stop leakage?",
+      "expected": "Leakage controls",
+      "returned": [
+        "Leakage controls",
+        "Parser backpressure",
+        "Benign operation"
+      ],
+      "best_score": 0.3868
+    },
+    {
+      "question": "My held-out score looks too good, what should I check first?",
+      "expected": "Leakage controls",
+      "returned": [
+        "Leakage controls",
+        "FIFO overflow risk",
+        "Benign operation"
+      ],
+      "best_score": 0.3459
+    },
+    {
+      "question": "Why was INT8 smaller but not faster on CPU?",
+      "expected": "INT8 quantisation",
+      "returned": [
+        "INT8 quantisation",
+        "Benign workload shift",
+        "FIFO overflow risk"
+      ],
+      "best_score": 0.4001
+    },
+    {
+      "question": "Does dynamic quantisation need calibration data?",
+      "expected": "INT8 quantisation",
+      "returned": [
+        "INT8 quantisation",
+        "Coherence thrash",
+        "Benign operation"
+      ],
+      "best_score": 0.3108
+    },
+    {
+      "question": "How does cited retrieval avoid quoting things not in the corpus?",
+      "expected": "Cited retrieval",
+      "returned": [
+        "Cited retrieval",
+        "Timing marginality",
+        "INT8 quantisation"
+      ],
+      "best_score": 0.3395
+    },
+    {
+      "question": "What do TF-IDF and cosine similarity do when ranking passages?",
+      "expected": "Cited retrieval",
+      "returned": [
+        "Cited retrieval",
+        "Benign operation",
+        "Benign workload shift"
+      ],
+      "best_score": 0.3125
+    },
+    {
+      "question": "The chip slows down when it gets hot, why?",
+      "expected": "Thermal throttle",
+      "returned": [
+        "Parser backpressure",
+        "Benign workload shift",
+        "Thermal throttle"
+      ],
+      "best_score": 0.1511
+    },
+    {
+      "question": "Work is backing up because the next stage is too slow",
+      "expected": "Parser backpressure",
+      "returned": [
+        "Parser backpressure",
+        "Thermal throttle",
+        "Coherence thrash"
+      ],
+      "best_score": 0.2614
+    },
+    {
+      "question": "Two cores keep fighting over the same cache line",
+      "expected": "Coherence thrash",
+      "returned": [
+        "Coherence thrash",
+        "FIFO overflow risk",
+        "Cited retrieval"
+      ],
+      "best_score": 0.4067
+    },
+    {
+      "question": "The measurements themselves are lying and getting worse",
+      "expected": "Sensor drift",
+      "returned": [
+        "Sensor drift",
+        "INT8 quantisation",
+        "Benign operation"
+      ],
+      "best_score": 0.1072
+    },
+    {
+      "question": "How do I shrink the model file using 8-bit weights?",
+      "expected": "INT8 quantisation",
+      "returned": [
+        "INT8 quantisation",
+        "Cited retrieval",
+        "Benign operation"
+      ],
+      "best_score": 0.3687
+    },
+    {
+      "question": "Show me answers backed by sources I can check",
+      "expected": "Cited retrieval",
+      "returned": [
+        "Cited retrieval",
+        "INT8 quantisation",
+        "Thermal throttle"
+      ],
+      "best_score": 0.2019
+    },
+    {
+      "question": "Deadlines are nearly being missed at high frequency",
+      "expected": "Timing marginality",
+      "returned": [
+        "Timing marginality",
+        "FIFO overflow risk",
+        "Parser backpressure"
+      ],
+      "best_score": 0.1398
+    },
+    {
+      "question": "Buffer space is running out",
+      "expected": "FIFO overflow risk",
+      "returned": [
+        "Book hazard",
+        "FIFO overflow risk",
+        "Leakage controls"
+      ],
+      "best_score": 0.1115
+    },
+    {
+      "question": "What is the capital of France?",
+      "expected": null,
+      "refused": true,
+      "best_score": 0.0
+    },
+    {
+      "question": "How do I bake sourdough bread at home?",
+      "expected": null,
+      "refused": true,
+      "best_score": 0.0
+    },
+    {
+      "question": "Who won the football match last night?",
+      "expected": null,
+      "refused": true,
+      "best_score": 0.1516
+    }
+  ]
+}
