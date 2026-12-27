@@ -4,6 +4,7 @@
   "unanswerable_questions": 3,
   "top1_accuracy": 0.9355,
   "recall_at_3": 1.0,
+  "final_answer_recall": 0.9032,
   "mean_reciprocal_rank": 0.9624,
   "refusal_accuracy": 1.0,
   "details": [
@@ -15,12 +16,21 @@
         "Sensor drift",
         "Leakage controls"
       ],
+      "final_answer_headings": [
+        "Benign operation",
+        "Leakage controls"
+      ],
       "best_score": 0.3366
     },
     {
       "question": "Throughput went up and latency fell after a workload change, is that a fault?",
       "expected": "Benign workload shift",
       "returned": [
+        "Benign workload shift",
+        "Benign operation",
+        "Timing marginality"
+      ],
+      "final_answer_headings": [
         "Benign workload shift",
         "Benign operation",
         "Timing marginality"
@@ -35,6 +45,11 @@
         "Timing marginality",
         "Benign operation"
       ],
+      "final_answer_headings": [
+        "Benign workload shift",
+        "Timing marginality",
+        "Benign operation"
+      ],
       "best_score": 0.4265
     },
     {
@@ -44,6 +59,10 @@
         "Parser backpressure",
         "Book hazard",
         "Benign workload shift"
+      ],
+      "final_answer_headings": [
+        "Parser backpressure",
+        "Book hazard"
       ],
       "best_score": 0.4272
     },
@@ -55,12 +74,20 @@
         "Coherence thrash",
         "Timing marginality"
       ],
+      "final_answer_headings": [
+        "Parser backpressure"
+      ],
       "best_score": 0.3338
     },
     {
       "question": "Operations wait on an earlier update to the same entry, which scenario is that?",
       "expected": "Book hazard",
       "returned": [
+        "Book hazard",
+        "Benign operation",
+        "Leakage controls"
+      ],
+      "final_answer_headings": [
         "Book hazard",
         "Benign operation",
         "Leakage controls"
@@ -75,6 +102,10 @@
         "FIFO overflow risk",
         "Coherence thrash"
       ],
+      "final_answer_headings": [
+        "Book hazard",
+        "FIFO overflow risk"
+      ],
       "best_score": 0.3725
     },
     {
@@ -84,6 +115,9 @@
         "Coherence thrash",
         "Timing marginality",
         "Benign operation"
+      ],
+      "final_answer_headings": [
+        "Coherence thrash"
       ],
       "best_score": 0.4741
     },
@@ -95,12 +129,20 @@
         "Benign operation",
         "Benign workload shift"
       ],
+      "final_answer_headings": [
+        "Coherence thrash"
+      ],
       "best_score": 0.2951
     },
     {
       "question": "The queue is nearly full because the producer writes faster than the consumer reads",
       "expected": "FIFO overflow risk",
       "returned": [
+        "FIFO overflow risk",
+        "Coherence thrash",
+        "Book hazard"
+      ],
+      "final_answer_headings": [
         "FIFO overflow risk",
         "Coherence thrash",
         "Book hazard"
@@ -115,12 +157,20 @@
         "Benign workload shift",
         "Benign operation"
       ],
+      "final_answer_headings": [
+        "FIFO overflow risk"
+      ],
       "best_score": 0.3878
     },
     {
       "question": "Slack is near zero, could a small voltage change cause failures?",
       "expected": "Timing marginality",
       "returned": [
+        "Timing marginality",
+        "Benign workload shift",
+        "Benign operation"
+      ],
+      "final_answer_headings": [
         "Timing marginality",
         "Benign workload shift",
         "Benign operation"
@@ -135,6 +185,10 @@
         "Benign operation",
         "Sensor drift"
       ],
+      "final_answer_headings": [
+        "Timing marginality",
+        "Benign operation"
+      ],
       "best_score": 0.4684
     },
     {
@@ -144,6 +198,10 @@
         "Thermal throttle",
         "Parser backpressure",
         "Benign operation"
+      ],
+      "final_answer_headings": [
+        "Thermal throttle",
+        "Parser backpressure"
       ],
       "best_score": 0.3929
     },
@@ -155,6 +213,10 @@
         "INT8 quantisation",
         "Benign operation"
       ],
+      "final_answer_headings": [
+        "Thermal throttle",
+        "INT8 quantisation"
+      ],
       "best_score": 0.3163
     },
     {
@@ -165,12 +227,20 @@
         "Benign operation",
         "Thermal throttle"
       ],
+      "final_answer_headings": [
+        "Sensor drift"
+      ],
       "best_score": 0.5144
     },
     {
       "question": "Why should I never tune the system to match a drifting sensor?",
       "expected": "Sensor drift",
       "returned": [
+        "Sensor drift",
+        "Benign operation",
+        "Thermal throttle"
+      ],
+      "final_answer_headings": [
         "Sensor drift",
         "Benign operation",
         "Thermal throttle"
@@ -185,12 +255,20 @@
         "Parser backpressure",
         "Benign operation"
       ],
+      "final_answer_headings": [
+        "Leakage controls"
+      ],
       "best_score": 0.3868
     },
     {
       "question": "My held-out score looks too good, what should I check first?",
       "expected": "Leakage controls",
       "returned": [
+        "Leakage controls",
+        "FIFO overflow risk",
+        "Benign operation"
+      ],
+      "final_answer_headings": [
         "Leakage controls",
         "FIFO overflow risk",
         "Benign operation"
@@ -205,6 +283,9 @@
         "Benign workload shift",
         "FIFO overflow risk"
       ],
+      "final_answer_headings": [
+        "INT8 quantisation"
+      ],
       "best_score": 0.4001
     },
     {
@@ -214,6 +295,9 @@
         "INT8 quantisation",
         "Coherence thrash",
         "Benign operation"
+      ],
+      "final_answer_headings": [
+        "INT8 quantisation"
       ],
       "best_score": 0.3108
     },
@@ -225,6 +309,9 @@
         "Timing marginality",
         "INT8 quantisation"
       ],
+      "final_answer_headings": [
+        "Cited retrieval"
+      ],
       "best_score": 0.3395
     },
     {
@@ -234,6 +321,9 @@
         "Cited retrieval",
         "Benign operation",
         "Benign workload shift"
+      ],
+      "final_answer_headings": [
+        "Cited retrieval"
       ],
       "best_score": 0.3125
     },
@@ -245,6 +335,9 @@
         "Benign workload shift",
         "Thermal throttle"
       ],
+      "final_answer_headings": [
+        "Parser backpressure"
+      ],
       "best_score": 0.1511
     },
     {
@@ -254,6 +347,10 @@
         "Parser backpressure",
         "Thermal throttle",
         "Coherence thrash"
+      ],
+      "final_answer_headings": [
+        "Parser backpressure",
+        "Thermal throttle"
       ],
       "best_score": 0.2614
     },
@@ -265,6 +362,9 @@
         "FIFO overflow risk",
         "Cited retrieval"
       ],
+      "final_answer_headings": [
+        "Coherence thrash"
+      ],
       "best_score": 0.4067
     },
     {
@@ -275,6 +375,7 @@
         "INT8 quantisation",
         "Benign operation"
       ],
+      "final_answer_headings": [],
       "best_score": 0.1072
     },
     {
@@ -284,6 +385,10 @@
         "INT8 quantisation",
         "Cited retrieval",
         "Benign operation"
+      ],
+      "final_answer_headings": [
+        "INT8 quantisation",
+        "Cited retrieval"
       ],
       "best_score": 0.3687
     },
@@ -295,6 +400,9 @@
         "INT8 quantisation",
         "Thermal throttle"
       ],
+      "final_answer_headings": [
+        "Cited retrieval"
+      ],
       "best_score": 0.2019
     },
     {
@@ -304,6 +412,9 @@
         "Timing marginality",
         "FIFO overflow risk",
         "Parser backpressure"
+      ],
+      "final_answer_headings": [
+        "Timing marginality"
       ],
       "best_score": 0.1398
     },
@@ -315,6 +426,7 @@
         "FIFO overflow risk",
         "Leakage controls"
       ],
+      "final_answer_headings": [],
       "best_score": 0.1115
     },
     {

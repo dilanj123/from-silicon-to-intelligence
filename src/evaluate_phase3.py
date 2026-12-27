@@ -23,6 +23,7 @@ def evaluate():
 
     top1_correct = 0
     recall_at_3 = 0
+    final_answer_correct = 0
     reciprocal_rank_total = 0.0
     details = []
 
@@ -37,10 +38,17 @@ def evaluate():
             rank = headings.index(item["expected"]) + 1
             reciprocal_rank_total += 1 / rank
 
+        # Final filtered answer (score + matched-words gate) can drop
+        # a passage that ranking recall@3 counted; record both.
+        final = answer(item["question"], index=index)
+        final_headings = [p["heading"] for p in final["passages"]]
+        if item["expected"] in final_headings:
+            final_answer_correct += 1
         details.append({
             "question": item["question"],
             "expected": item["expected"],
             "returned": headings,
+            "final_answer_headings": final_headings,
             "best_score": results[0]["score"] if results else 0.0,
         })
 
@@ -63,6 +71,7 @@ def evaluate():
         "unanswerable_questions": len(unanswerable),
         "top1_accuracy": round(top1_correct / total, 4),
         "recall_at_3": round(recall_at_3 / total, 4),
+        "final_answer_recall": round(final_answer_correct / total, 4),
         "mean_reciprocal_rank": round(reciprocal_rank_total / total, 4),
         "refusal_accuracy": round(
             refused_correctly / len(unanswerable), 4),

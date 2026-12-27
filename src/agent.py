@@ -66,12 +66,17 @@ HEADINGS = {
 
 
 def find_scenario(request):
-    """Return the scenario named in the request, or None."""
+    """Return the scenario named in the request, or None.
+
+    Longest match wins: "benign_shift" contains "benign", and picking
+    the shorter name first silently diagnoses the wrong scenario.
+    """
     text = request.lower().replace("-", " ")
-    for scenario in CLASSES:
-        if scenario in text or scenario.replace("_", " ") in text:
-            return scenario
-    return None
+    matches = [s for s in CLASSES
+               if s in text or s.replace("_", " ") in text]
+    if not matches:
+        return None
+    return max(matches, key=len)
 
 
 def plan(request):
@@ -99,7 +104,8 @@ def plan(request):
     negated_write = any(phrase in text for phrase in (
         "do not save", "don't save", "dont save", "never save",
         "do not write", "don't write", "without saving",
-        "no report", "not save"))
+        "no report", "not save", "save nothing", "write nothing",
+        "do not write a report", "no file"))
     if not negated_write and ("save" in text
                               or "write a report" in text):
         tools.append("save_report")
@@ -172,6 +178,37 @@ class Agent:
         path.write_text(text, encoding="utf-8")
         return {"saved": str(path)}
 
+    def run_structured(self, action, approve=False,
+                       report_name="agent-report.md",
+                       reports_dir="reports", allow_write=True):
+        """Explicit structured action, e.g.
+        {"tools": ["recorded_metrics"], "save_report": True}.
+
+        Local writes are requested by this field, not inferred from
+        free-text negation. The same bounds apply: allowlist only,
+        approval + allow_write required, prerequisites must succeed.
+        """
+        tools = list(action.get("tools", []))
+        if action.get("save_report"):
+            tools.append("save_report")
+        unknown = [t for t in tools if t not in TOOLS]
+        if unknown or not tools:
+            return {"status": "refused",
+                    "answer": f"Refused: unknown or empty tools {unknown}.",
+                    "audit": []}
+        # Reuse run() by expressing the action in its planner's words
+        # only for read tools; the write decision stays structured.
+        phrases = {"classify_sample": "classify " + str(action.get("scenario", "")),
+                   "search_fault_guide": str(action.get("question", "explain")),
+                   "recorded_metrics": "show recorded metrics"}
+        request = " and ".join(phrases[t] for t in tools
+                               if t != "save_report")
+        if "save_report" in tools:
+            request = (request + " and save a report").strip()
+        return self.run(request, approve=approve,
+                        report_name=report_name, reports_dir=reports_dir,
+                        allow_write=allow_write)
+
     def run(self, request, approve=False, report_name="agent-report.md",
             reports_dir="reports", allow_write=True):
         """Run one request. Returns status, answer text and audit."""
@@ -239,8 +276,11 @@ class Agent:
                 query = HEADINGS[scenario] if scenario else request
                 result = answer(query, index=self.index)
                 lines.append(result["text"])
-                if result["refused"] and tools == ["search_fault_guide"]:
-                    status = "refused"
+                if result["refused"]:
+                    # A refusal is not report content: block any save.
+                    prerequisite_failed = True
+                    if tools == ["search_fault_guide"]:
+                        status = "refused"
             elif tool == "recorded_metrics":
                 result = self.recorded_metrics()
                 lines.append(f"Recorded metrics: {result}")

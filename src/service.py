@@ -21,7 +21,23 @@ from .models import Softmax, group_split
 from .retrieval import Index, answer, load_passages
 
 
-MODEL_VERSION = "softmax-phase1-seed20261227"
+# Backend-specific model identity: /model must never label an ONNX
+# MLP with the softmax version (or vice versa).
+MODEL_IDENTITIES = {
+    "numpy": {"model_version": "softmax-phase1-seed20261227",
+              "model_family": "numpy softmax (Phase 1)",
+              "dataset_version": "historical split, seed 20261227",
+              "preprocessing_version": "window-features-v1"},
+    "onnx_fp32": {"model_version": "mlp-phase2-onnx-fp32",
+                  "model_family": "PyTorch MLP 40-64-9, ONNX FP32 (Phase 2)",
+                  "dataset_version": "historical split, seed 20261227",
+                  "preprocessing_version": "window-features-v1 + scaler in model"},
+    "onnx_int8": {"model_version": "mlp-phase2-onnx-int8-dynamic",
+                  "model_family": "PyTorch MLP 40-64-9, ONNX dynamic INT8 (Phase 2)",
+                  "dataset_version": "historical split, seed 20261227",
+                  "preprocessing_version": "window-features-v1 + scaler in model"},
+}
+MODEL_VERSION = MODEL_IDENTITIES["numpy"]["model_version"]  # back-compat
 LOG_PATH = Path("data/predictions.db")
 BACKENDS = ("numpy", "onnx_fp32", "onnx_int8")
 ONNX_PATHS = {"onnx_fp32": Path("models/mlp_fp32.onnx"),
@@ -60,6 +76,7 @@ class Service:
             self.artifact_path = str(path)
             self.artifact_hash = hashlib.sha256(
                 path.read_bytes()).hexdigest()
+        self.identity = MODEL_IDENTITIES[backend]
         traces, labels, groups = generate()
         feature_rows = features(traces)
         train_rows, _ = group_split(labels, groups)
@@ -88,14 +105,18 @@ class Service:
     def health(self):
         return {
             "status": "ok",
-            "model_version": MODEL_VERSION,
+            "ready": True,
+            "backend": self.backend,
+            "model_version": self.identity["model_version"],
             "classes": CLASSES,
         }
 
     def model_card(self):
         """What a recruiter or reviewer needs to know about the model."""
         return {
-            "model_version": MODEL_VERSION,
+            "model_version": self.identity["model_version"],
+            "model_family": self.identity["model_family"],
+            "dataset_version": self.identity["dataset_version"],
             "model_type": self.backend,
             "backend": self.backend,
             "precision": {"numpy": "float64", "onnx_fp32": "fp32",
@@ -103,7 +124,9 @@ class Service:
             "backend_loaded": True,
             "artifact_path": self.artifact_path,
             "artifact_hash_sha256": self.artifact_hash,
-            "preprocessing_version": "window-features-v1",
+            "preprocessing_version": self.identity["preprocessing_version"],
+            "static_int8_rtl_backend": "not a deployed backend; see "
+                                       "docs/INT8_ACCELERATOR.md",
             "http_writes": "disabled; local CLI confirmation only",
             "training_data": "synthetic traces, seed 20261227",
             "data_hash_sha256": self.data_hash,
@@ -130,8 +153,12 @@ class Service:
 
         start = time.perf_counter()
         row = np.array([feature_row], dtype=float)
-        probabilities = self._backend_probabilities(row)[0]
-        if (not np.all(np.isfinite(probabilities))
+        probabilities = np.asarray(
+            self._backend_probabilities(row)[0], dtype=float)
+        if (probabilities.shape != (len(CLASSES),)
+                or not np.all(np.isfinite(probabilities))
+                or probabilities.min() < 0.0
+                or probabilities.max() > 1.0
                 or abs(float(probabilities.sum()) - 1.0) > 1e-6):
             raise ValueError("model produced invalid probabilities; "
                              "prediction rejected, not logged")
@@ -146,7 +173,8 @@ class Service:
             "predicted_class": CLASSES[best],
             "confidence": round(float(probabilities[best]), 4),
             "probabilities": probability_by_class,
-            "model_version": MODEL_VERSION,
+            "model_version": self.identity["model_version"],
+            "backend": self.backend,
             "latency_ms": round(latency_ms, 3),
             "drift": self.drift(feature_row),
         }

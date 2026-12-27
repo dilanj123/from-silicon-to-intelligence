@@ -13,7 +13,10 @@ def current_rss_mb():
                 return round(int(line.split()[1])/1024,1)
     except OSError:
         pass
-    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,1)
+    # Fallback only (no /proc): ru_maxrss is KiB on Linux, bytes on
+    # macOS, and is a high-water mark either way -- sampled, not peak.
+    raw = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return round(raw/1024/1024,1) if platform.system()=="Darwin" else round(raw/1024,1)
 
 def _bench_in_process(path, rows, batch_sizes=(1,8,32,128,270), repeats=100):
     start=time.perf_counter(); opts=ort.SessionOptions(); opts.intra_op_num_threads=1; opts.inter_op_num_threads=1
@@ -29,7 +32,9 @@ def _bench_in_process(path, rows, batch_sizes=(1,8,32,128,270), repeats=100):
         times.sort(); median=statistics.median(times)
         out["batches"][str(batch)]={"p50_ms":round(median,4),"p95_ms":round(times[int(.95*len(times))-1],4),
           "p99_ms":round(times[int(.99*len(times))-1],4),"throughput_per_s":round(batch/(median/1000),1)}
-    out["peak_rss_mb"]=max(peak_rss,current_rss_mb()); return out
+    # Sampled RSS (after session creation and after benchmarking),
+    # not a guaranteed true peak during inference.
+    out["sampled_rss_mb"]=max(peak_rss,current_rss_mb()); return out
 
 def bench(path, rows, batch_sizes=(1,8,32,128,270), repeats=100):
     """Benchmark one model in a fresh subprocess.
@@ -53,8 +58,8 @@ def _worker(path, batch_sizes, repeats):
     baseline=current_rss_mb()
     out=_bench_in_process(path,rows,batch_sizes,repeats)
     out["baseline_rss_mb"]=baseline
-    out["peak_rss_delta_mb"]=round(out["peak_rss_mb"]-baseline,1)
-    out["memory_method"]="isolated subprocess per backend; peak minus pre-session baseline"
+    out["sampled_rss_delta_mb"]=round(out["sampled_rss_mb"]-baseline,1)
+    out["memory_method"]="isolated subprocess per backend; sampled RSS (post-session and post-benchmark) minus pre-session baseline; not proven peak"
     print(json.dumps(out))
 
 def make_large():
@@ -75,7 +80,9 @@ def run():
     if not os.path.exists("models/mlp_fp32.onnx"):
         from .evaluate_phase2 import run as phase2; phase2()
     make_large()
-    return {"device":"CPU","machine":platform.machine(),"threads":1,"warmup":10,"repeats":100,
+    return {"device":"CPU","machine":platform.machine(),"platform":platform.platform(),
+      "python":platform.python_version(),"onnxruntime":ort.__version__,
+      "numpy":np.__version__,"threads":1,"warmup":10,"repeats":100,
       "boundary":"session.run only; preprocessing excluded, stated explicitly",
       "diagnostic_mlp_40_64_9":{"fp32":bench("models/mlp_fp32.onnx",rows[test]),"int8":bench("models/mlp_int8.onnx",rows[test])},
       "larger_microbenchmark_40_512_512_9_random_weights":{"fp32":bench("models/large_fp32.onnx",rows[test]),"int8":bench("models/large_int8.onnx",rows[test]),

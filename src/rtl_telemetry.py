@@ -98,6 +98,11 @@ def recompute_criteria(rows, throughput, archived):
         ("W08 M0 write admission P99 <= 29 cycles",
          admission("W08", 0, "write"), lambda v: v <= 29),
     ]
+    names = [c["criterion"] for c in archived]
+    if len(names) != len(set(names)):
+        raise ValueError("duplicate archived criteria")
+    if len(archived) != 5:
+        raise ValueError(f"expected 5 frozen criteria, got {len(archived)}")
     archived_by_name = {c["criterion"]: c for c in archived}
     recomputed = []
     for name, value, passes in checks:
@@ -143,12 +148,15 @@ def analyse(folder=DATA):
     findings.append(
         f"W08 M0 write admission P99: A {m0_write[0]:.0f} -> B {m0_write[1]:.0f} "
         "cycles (B badly regresses M0 writes).")
+    a_tp = float(w08_m1["A_median_bytes_per_cycle"])
+    b_tp = float(w08_m1["B_median_bytes_per_cycle"])
+    derived_delta = (b_tp - a_tp) / a_tp * 100.0
     findings.append(
         "W08 M1 throughput: A "
-        f"{float(w08_m1['A_median_bytes_per_cycle']):.2f} -> B "
-        f"{float(w08_m1['B_median_bytes_per_cycle']):.2f} bytes/cycle "
-        f"({float(w08_m1['percent_delta_vs_A']):.1f} percent; the CSV "
-        "percent column is in percent units, not fractions).")
+        f"{a_tp:.2f} -> B {b_tp:.2f} bytes/cycle "
+        f"({derived_delta:.1f} percent, derived from the A/B values; "
+        f"CSV percent column says "
+        f"{float(w08_m1['percent_delta_vs_A']):.1f}, percent units).")
 
     recomputed = recompute_criteria(rows, throughput, criteria)
     verdict = ("REJECT B" if any(c["result"] == "FAIL" for c in recomputed)

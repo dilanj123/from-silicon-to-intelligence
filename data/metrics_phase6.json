@@ -17,7 +17,7 @@
   "findings": [
     "W08 M2 read admission P99: A 21 -> B 16 cycles (B improves the critical manager).",
     "W08 M0 write admission P99: A 27 -> B 69 cycles (B badly regresses M0 writes).",
-    "W08 M1 throughput: A 10.61 -> B 6.34 bytes/cycle (-40.2 percent; the CSV percent column is in percent units, not fractions)."
+    "W08 M1 throughput: A 10.61 -> B 6.34 bytes/cycle (-40.2 percent, derived from the A/B values; CSV percent column says -40.2, percent units)."
   ],
   "frozen_criteria": [
     {

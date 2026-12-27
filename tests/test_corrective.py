@@ -94,5 +94,47 @@ class Corrective(unittest.TestCase):
             self.assertEqual(service.prediction_count(), before)
 
 
+    def test_backend_identity_is_backend_specific(self):
+        with tempfile.TemporaryDirectory() as folder:
+            card = Service(log_path=Path(folder) / "x.db").model_card()
+            self.assertIn("softmax", card["model_version"])
+            if Path("models/mlp_int8.onnx").exists():
+                card = Service(log_path=Path(folder) / "y.db",
+                               backend="onnx_int8").model_card()
+                self.assertIn("onnx-int8", card["model_version"])
+                self.assertNotIn("softmax", card["model_version"])
+                self.assertIn("not a deployed backend",
+                              card["static_int8_rtl_backend"])
+
+    def test_agent_scenario_longest_match_and_negations(self):
+        from src.agent import Agent, find_scenario
+        self.assertEqual(find_scenario("classify benign_shift"),
+                         "benign_shift")
+        self.assertEqual(find_scenario("classify benign"), "benign")
+        with tempfile.TemporaryDirectory() as folder:
+            agent = Agent()
+            for request in ("show recorded metrics and save nothing",
+                            "show recorded metrics and do not save a report"):
+                out = agent.run(request, approve=True, reports_dir=folder)
+                self.assertEqual(list(Path(folder).iterdir()), [], request)
+            # Refused retrieval must not become report content.
+            out = agent.run("what temperature and pressure for baking, "
+                            "save a report", approve=True,
+                            reports_dir=folder)
+            self.assertEqual(list(Path(folder).iterdir()), [])
+            # Structured write action: explicit field, still bounded.
+            out = agent.run_structured(
+                {"tools": ["recorded_metrics"], "save_report": True},
+                approve=False, reports_dir=folder)
+            self.assertEqual(list(Path(folder).iterdir()), [])
+            out = agent.run_structured(
+                {"tools": ["recorded_metrics"], "save_report": True},
+                approve=True, reports_dir=folder)
+            self.assertEqual(len(list(Path(folder).iterdir())), 1)
+            out = agent.run_structured({"tools": ["run_shell"]},
+                                       approve=True, reports_dir=folder)
+            self.assertEqual(out["status"], "refused")
+
+
 if __name__ == "__main__":
     unittest.main()
