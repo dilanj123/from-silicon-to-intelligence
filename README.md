@@ -309,6 +309,20 @@ Operating conditions are not hardware faults.
   overlapping words can still mislead — lexical limit stands.
 - Benchmark memory is measured in an isolated subprocess per
   backend (current-RSS baseline/peak), not a shared high-water mark.
-- INT8 accelerator integration is feasibility-only:
-  docs/INT8_ACCELERATOR_FEASIBILITY.md. No RTL modified, no speedup
-  claimed; the previously reported accelerator is unverified.
+- INT8 accelerator: built since that review — see below.
+
+## INT8 accelerator (static quantisation to RTL)
+
+The MLP is statically quantised (symmetric INT8, power-of-two
+scales, INT32 accumulator, round-half-away-from-zero, saturate;
+calibrated on the training split only) and scored on the frozen v2
+test split: INT8 accuracy 0.9444, identical to the float MLP, 100%
+prediction agreement, weights 4x smaller
+(`python3 -m src.evaluate_int8`, data/metrics_int8.json).
+`rtl/int8_dot4.sv` is a four-lane INT8 dot-product engine (one
+output neuron, streaming interface) checked bit-exact against the
+Python reference on 67 directed + random vectors
+(`rtl/tb_int8_dot4.sv`, Icarus). Yosys ECP5 synthesis: 799 LUT4,
+4 DSP multipliers, 48 FF — SYNTH only, no board, no timing, and no
+speedup claim: at 3,136 weights, overhead would likely dominate.
+Details and limits: docs/INT8_ACCELERATOR.md.

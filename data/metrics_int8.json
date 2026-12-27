@@ -1,0 +1,25 @@
+{
+  "spec": "static symmetric INT8, power-of-two scales, INT32 accumulator, round-half-away-from-zero, saturate",
+  "calibration": "training split only",
+  "n_train": 648,
+  "n_test_frozen": 216,
+  "float_mlp_accuracy": 0.9444,
+  "int8_accuracy": 0.9444,
+  "prediction_agreement": 1.0,
+  "scales": {
+    "input": 0.0625,
+    "weight1": 0.0078125,
+    "hidden": 0.125,
+    "weight2": 0.0078125,
+    "output": 0.5,
+    "shift1": 8,
+    "shift2": 9
+  },
+  "weights_bytes_int8": 3136,
+  "weights_bytes_fp32": 12544,
+  "limits": [
+    "synthetic generator-defined classes",
+    "accuracy only; no latency or speedup measured",
+    "tiny model: accelerator overhead likely dominates"
+  ]
+}

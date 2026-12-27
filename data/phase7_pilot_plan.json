@@ -1,0 +1,390 @@
+{
+  "status": "PLANNED_NOT_RUN",
+  "n_runs": 27,
+  "blockers": [
+    "qualified macOS host runs not done (Linux smoke was unqualified, reduced quota)",
+    "C2 contention needs a Fabric TB change to add saturated managers (not implemented)",
+    "explicit go-ahead needed before executing freshly cloned Fabric code in this VM"
+  ],
+  "note": "Operating conditions are not hardware faults. No ML authorised. Virtu HackerRank Tue 29 Dec 14:00-15:30 takes priority over this pilot.",
+  "runs": [
+    {
+      "experiment_id": "P7A-F1-C0-s1",
+      "workload_family": "F1_sparse_control",
+      "frozen_analogue": "W01",
+      "condition": "C0_nominal",
+      "condition_params": {},
+      "seed": 4206628865,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F1-C0-s2",
+      "workload_family": "F1_sparse_control",
+      "frozen_analogue": "W01",
+      "condition": "C0_nominal",
+      "condition_params": {},
+      "seed": 4206628866,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F1-C0-s3",
+      "workload_family": "F1_sparse_control",
+      "frozen_analogue": "W01",
+      "condition": "C0_nominal",
+      "condition_params": {},
+      "seed": 4206628867,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F1-C1-s1",
+      "workload_family": "F1_sparse_control",
+      "frozen_analogue": "W01",
+      "condition": "C1_backpressure",
+      "condition_params": {
+        "mean_ready_delay_cycles": 4,
+        "cap_cycles": 32
+      },
+      "seed": 4206628865,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F1-C1-s2",
+      "workload_family": "F1_sparse_control",
+      "frozen_analogue": "W01",
+      "condition": "C1_backpressure",
+      "condition_params": {
+        "mean_ready_delay_cycles": 4,
+        "cap_cycles": 32
+      },
+      "seed": 4206628866,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F1-C1-s3",
+      "workload_family": "F1_sparse_control",
+      "frozen_analogue": "W01",
+      "condition": "C1_backpressure",
+      "condition_params": {
+        "mean_ready_delay_cycles": 4,
+        "cap_cycles": 32
+      },
+      "seed": 4206628867,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F1-C2-s1",
+      "workload_family": "F1_sparse_control",
+      "frozen_analogue": "W01",
+      "condition": "C2_contention",
+      "condition_params": {
+        "added_managers": "other two, saturated, same target S0",
+        "status": "TB change not yet implemented"
+      },
+      "seed": 4206628865,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F1-C2-s2",
+      "workload_family": "F1_sparse_control",
+      "frozen_analogue": "W01",
+      "condition": "C2_contention",
+      "condition_params": {
+        "added_managers": "other two, saturated, same target S0",
+        "status": "TB change not yet implemented"
+      },
+      "seed": 4206628866,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F1-C2-s3",
+      "workload_family": "F1_sparse_control",
+      "frozen_analogue": "W01",
+      "condition": "C2_contention",
+      "condition_params": {
+        "added_managers": "other two, saturated, same target S0",
+        "status": "TB change not yet implemented"
+      },
+      "seed": 4206628867,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F2-C0-s1",
+      "workload_family": "F2_bursty_critical",
+      "frozen_analogue": "W03",
+      "condition": "C0_nominal",
+      "condition_params": {},
+      "seed": 4206628865,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F2-C0-s2",
+      "workload_family": "F2_bursty_critical",
+      "frozen_analogue": "W03",
+      "condition": "C0_nominal",
+      "condition_params": {},
+      "seed": 4206628866,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F2-C0-s3",
+      "workload_family": "F2_bursty_critical",
+      "frozen_analogue": "W03",
+      "condition": "C0_nominal",
+      "condition_params": {},
+      "seed": 4206628867,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F2-C1-s1",
+      "workload_family": "F2_bursty_critical",
+      "frozen_analogue": "W03",
+      "condition": "C1_backpressure",
+      "condition_params": {
+        "mean_ready_delay_cycles": 4,
+        "cap_cycles": 32
+      },
+      "seed": 4206628865,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F2-C1-s2",
+      "workload_family": "F2_bursty_critical",
+      "frozen_analogue": "W03",
+      "condition": "C1_backpressure",
+      "condition_params": {
+        "mean_ready_delay_cycles": 4,
+        "cap_cycles": 32
+      },
+      "seed": 4206628866,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F2-C1-s3",
+      "workload_family": "F2_bursty_critical",
+      "frozen_analogue": "W03",
+      "condition": "C1_backpressure",
+      "condition_params": {
+        "mean_ready_delay_cycles": 4,
+        "cap_cycles": 32
+      },
+      "seed": 4206628867,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F2-C2-s1",
+      "workload_family": "F2_bursty_critical",
+      "frozen_analogue": "W03",
+      "condition": "C2_contention",
+      "condition_params": {
+        "added_managers": "other two, saturated, same target S0",
+        "status": "TB change not yet implemented"
+      },
+      "seed": 4206628865,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F2-C2-s2",
+      "workload_family": "F2_bursty_critical",
+      "frozen_analogue": "W03",
+      "condition": "C2_contention",
+      "condition_params": {
+        "added_managers": "other two, saturated, same target S0",
+        "status": "TB change not yet implemented"
+      },
+      "seed": 4206628866,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F2-C2-s3",
+      "workload_family": "F2_bursty_critical",
+      "frozen_analogue": "W03",
+      "condition": "C2_contention",
+      "condition_params": {
+        "added_managers": "other two, saturated, same target S0",
+        "status": "TB change not yet implemented"
+      },
+      "seed": 4206628867,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F3-C0-s1",
+      "workload_family": "F3_saturated_dma",
+      "frozen_analogue": "W02",
+      "condition": "C0_nominal",
+      "condition_params": {},
+      "seed": 4206628865,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F3-C0-s2",
+      "workload_family": "F3_saturated_dma",
+      "frozen_analogue": "W02",
+      "condition": "C0_nominal",
+      "condition_params": {},
+      "seed": 4206628866,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F3-C0-s3",
+      "workload_family": "F3_saturated_dma",
+      "frozen_analogue": "W02",
+      "condition": "C0_nominal",
+      "condition_params": {},
+      "seed": 4206628867,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F3-C1-s1",
+      "workload_family": "F3_saturated_dma",
+      "frozen_analogue": "W02",
+      "condition": "C1_backpressure",
+      "condition_params": {
+        "mean_ready_delay_cycles": 4,
+        "cap_cycles": 32
+      },
+      "seed": 4206628865,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F3-C1-s2",
+      "workload_family": "F3_saturated_dma",
+      "frozen_analogue": "W02",
+      "condition": "C1_backpressure",
+      "condition_params": {
+        "mean_ready_delay_cycles": 4,
+        "cap_cycles": 32
+      },
+      "seed": 4206628866,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F3-C1-s3",
+      "workload_family": "F3_saturated_dma",
+      "frozen_analogue": "W02",
+      "condition": "C1_backpressure",
+      "condition_params": {
+        "mean_ready_delay_cycles": 4,
+        "cap_cycles": 32
+      },
+      "seed": 4206628867,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F3-C2-s1",
+      "workload_family": "F3_saturated_dma",
+      "frozen_analogue": "W02",
+      "condition": "C2_contention",
+      "condition_params": {
+        "added_managers": "other two, saturated, same target S0",
+        "status": "TB change not yet implemented"
+      },
+      "seed": 4206628865,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F3-C2-s2",
+      "workload_family": "F3_saturated_dma",
+      "frozen_analogue": "W02",
+      "condition": "C2_contention",
+      "condition_params": {
+        "added_managers": "other two, saturated, same target S0",
+        "status": "TB change not yet implemented"
+      },
+      "seed": 4206628866,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    },
+    {
+      "experiment_id": "P7A-F3-C2-s3",
+      "workload_family": "F3_saturated_dma",
+      "frozen_analogue": "W02",
+      "condition": "C2_contention",
+      "condition_params": {
+        "added_managers": "other two, saturated, same target S0",
+        "status": "TB change not yet implemented"
+      },
+      "seed": 4206628867,
+      "architecture": "A",
+      "warmup_completions": 500,
+      "retained_completions": 5000,
+      "status": "PLANNED_NOT_RUN"
+    }
+  ]
+}
