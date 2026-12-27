@@ -262,3 +262,15 @@ MIT — see [LICENSE](LICENSE).
 - Docker smoke: PASS/B in this VM via Podman (VFS storage, cgroupfs, host networking; crun wrapper adding --no-new-keyring --no-pivot, egress-proxy CA mounted for pip). Image built from the repo Dockerfile, container ran, /health, /model and /metrics responded on port 8000. Docker daemon and docker-compose themselves were not tested; no production deployment claim.
 - Phase 6: feasibility gate only, no ML yet — docs/PHASE6_FEASIBILITY.md. Verdict conditional narrow GO for delta-P99 regression, NO-GO generalisable fault ML on current Fabric artifacts.
 - Tests: scripts/run_tests.sh light|full (full fails if mandatory deps missing).
+
+## Phase 6: Fabric performance analysis (no ML, on purpose)
+
+`python3 -m src.rtl_telemetry` ingests pinned aggregated artifacts from
+[fabric-under-pressure](https://github.com/dilanj123/fabric-under-pressure)
+(commit 7bf79db, hashes verified in code), reproduces the frozen A/B
+verdict — B improves W08 M2 read P99 21->16 cycles but regresses M0
+write P99 27->69 and M1 throughput -40.2%, so B is rejected — and
+detects that W07/W08 are exact duplicates. These are median-of-five
+simulation artifacts, not raw telemetry and not fault labels; fault
+ML is BLOCKED pending prospectively designed RTL experiments
+(docs/PHASE6_FEASIBILITY.md). Recorded: data/metrics_phase6.json.

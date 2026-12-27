@@ -1,0 +1,56 @@
+{
+  "source_repo": "dilanj123/fabric-under-pressure",
+  "source_commit": "7bf79db",
+  "artifact_hashes_ok": {
+    "matched_median_of_five.csv": true,
+    "manager_aggregate_throughput_median.csv": true
+  },
+  "data_kind": "aggregated median-of-five simulation artifacts, not raw telemetry, no fault labels",
+  "median_rows": 1178,
+  "duplicate_workload_pairs": [
+    [
+      "W07",
+      "W08"
+    ]
+  ],
+  "findings": [
+    "W08 M2 read admission P99: A 21 -> B 16 cycles (B improves the critical manager).",
+    "W08 M0 write admission P99: A 27 -> B 69 cycles (B badly regresses M0 writes).",
+    "W08 M1 throughput: A 10.61 -> B 6.34 bytes/cycle (-40.2 percent; the CSV percent column is in percent units, not fractions)."
+  ],
+  "frozen_criteria": [
+    {
+      "criterion": "W08 M2 read admission P99 <= 16 cycles",
+      "value": 16.0,
+      "result": "PASS"
+    },
+    {
+      "criterion": "W08 M1 read+write throughput >= 10.07665 bytes/cycle",
+      "value": 6.340714321097736,
+      "A_bytes_per_cycle": 10.606859283571204,
+      "B_bytes_per_cycle": 6.340714321097736,
+      "B_over_A_ratio": 0.5977937626568468,
+      "result": "FAIL"
+    },
+    {
+      "criterion": "W08 M0 read admission P99 <= 23 cycles",
+      "value": 17.0,
+      "A_value": 21.0,
+      "result": "PASS"
+    },
+    {
+      "criterion": "W08 M0 write admission P99 <= 29 cycles",
+      "value": 69.0,
+      "A_value": 27.0,
+      "result": "FAIL"
+    },
+    {
+      "criterion": "W12 median Jain grant-rate index >= 0.98",
+      "value": 0.999999973333334,
+      "A_median": 0.999999973333334,
+      "result": "PASS"
+    }
+  ],
+  "architecture_verdict": "REJECT B",
+  "ml_status": "BLOCKED pending prospectively designed RTL telemetry with independent ground truth; see PHASE6_FEASIBILITY.md"
+}

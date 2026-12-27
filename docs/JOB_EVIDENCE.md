@@ -18,6 +18,7 @@ Anything not listed here is not claimed.
 | MLOps basics | Model version + data hash, prediction logging to SQLite, drift flag, recorded metrics per phase ([metrics_phase5.json](../data/metrics_phase5.json)) |
 | Docker | `Dockerfile` and `docker-compose.yml` |
 | Testing | 45 tests across phases, including leakage, negative-control, citation-verbatim, approval and validation tests |
+| RTL artifact analysis | Phase 6 pinned Fabric artifacts, hash-verified A/B reproduction, duplicate detection (`src/rtl_telemetry.py`) |
 | Hardware domain | Scenarios modelled on parser/coherence/FIFO behaviour; links to RTL repos in the README |
 
 ## Not shown — do not read these into the project
