@@ -259,6 +259,6 @@ MIT — see [LICENSE](LICENSE).
 - v2 grouped evaluation: unseen-seed test accuracy 0.9583 vs rules 0.7407; unseen-workload 0.9556; unknown combined faults abstained 0.5333 at validation-chosen threshold.
 - Inference benchmark (batch 1-270, p50/p95/p99, throughput, cold session, RSS, larger random-weight microbenchmark): data/metrics_benchmark.json. INT8 size win, no general speed claim.
 - API: HTTP agent writes denied even with approve=true (caller cannot self-approve); local CLI requires typed confirmation. Backends explicit: numpy / onnx_fp32 / onnx_int8 via Service(backend=...), /model identifies backend/precision.
-- Docker smoke: BLOCKED in this VM (podman crun cannot open sd-bus at pip install step); config present, deployment not claimed.
+- Docker smoke: PASS/B in this VM via Podman (VFS storage, cgroupfs, host networking; crun wrapper adding --no-new-keyring --no-pivot, egress-proxy CA mounted for pip). Image built from the repo Dockerfile, container ran, /health, /model and /metrics responded on port 8000. Docker daemon and docker-compose themselves were not tested; no production deployment claim.
 - Phase 6: feasibility gate only, no ML yet — docs/PHASE6_FEASIBILITY.md. Verdict conditional narrow GO for delta-P99 regression, NO-GO generalisable fault ML on current Fabric artifacts.
 - Tests: scripts/run_tests.sh light|full (full fails if mandatory deps missing).
