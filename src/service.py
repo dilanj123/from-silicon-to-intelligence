@@ -27,7 +27,7 @@ LOG_PATH = Path("data/predictions.db")
 class Service:
     """Trains the model once and answers prediction requests."""
 
-    def __init__(self, log_path=LOG_PATH):
+    def __init__(self, log_path=LOG_PATH, backend="numpy"):
         traces, labels, groups = generate()
         feature_rows = features(traces)
         train_rows, _ = group_split(labels, groups)
@@ -39,6 +39,7 @@ class Service:
         # Training feature averages, kept for the drift check.
         self.train_feature_mean = feature_rows[train_rows].mean(axis=0)
         self.train_feature_std = feature_rows[train_rows].std(axis=0) + 1e-9
+        self.backend = backend
         self.index = Index(load_passages())
         self.agent = Agent(index=self.index)
         self.log_path = Path(log_path)
@@ -64,7 +65,11 @@ class Service:
         """What a recruiter or reviewer needs to know about the model."""
         return {
             "model_version": MODEL_VERSION,
-            "model_type": "numpy softmax classifier (Phase 1)",
+            "model_type": self.backend,
+            "backend": self.backend,
+            "precision": {"numpy":"float64","onnx_fp32":"fp32","onnx_int8":"int8-dynamic"}[self.backend],
+            "preprocessing_version": "window-features-v1",
+            "http_writes": "disabled; local CLI confirmation only",
             "training_data": "synthetic traces, seed 20261227",
             "data_hash_sha256": self.data_hash,
             "n_train": self.n_train,
@@ -85,7 +90,7 @@ class Service:
 
         start = time.perf_counter()
         row = np.array([feature_row], dtype=float)
-        probabilities = self.classifier.predict_proba(row)[0]
+        probabilities = self._backend_probabilities(row)[0]
         best = int(probabilities.argmax())
         latency_ms = (time.perf_counter() - start) * 1000
 
@@ -110,6 +115,18 @@ class Service:
         self.db.commit()
         return result
 
+    def _backend_probabilities(self, row):
+        if self.backend == "numpy":
+            return self.classifier.predict_proba(row)
+        path = "models/mlp_fp32.onnx" if self.backend == "onnx_fp32" else "models/mlp_int8.onnx"
+        import onnxruntime as ort
+        if not Path(path).exists():
+            raise ValueError(f"backend model missing: {path}; run python3 -m src.evaluate_phase2")
+        session = ort.InferenceSession(path, providers=["CPUExecutionProvider"])
+        scores = session.run(None, {"features": row.astype("float32")})[0]
+        scores = scores - scores.max(axis=1, keepdims=True)
+        exp = np.exp(scores); return exp / exp.sum(axis=1, keepdims=True)
+
     def drift(self, feature_row):
         """How far this row sits from the training averages.
 
@@ -129,7 +146,8 @@ class Service:
         return answer(question, index=self.index)
 
     def run_agent(self, request, approve=False):
-        return self.agent.run(request, approve=approve)
+        # HTTP callers cannot approve their own write: writes disabled via API.
+        return self.agent.run(request, approve=False, allow_write=False)
 
     def recorded_metrics(self):
         """Headline numbers from every recorded phase run."""

@@ -166,7 +166,7 @@ class Agent:
         return {"saved": str(path)}
 
     def run(self, request, approve=False, report_name="agent-report.md",
-            reports_dir="reports"):
+            reports_dir="reports", allow_write=True):
         """Run one request. Returns status, answer text and audit."""
         audit = []
         text = request.lower()
@@ -202,12 +202,12 @@ class Agent:
                 status = "blocked"
                 break
 
-            if TOOLS[tool]["needs_approval"] and not approve:
+            if TOOLS[tool]["needs_approval"] and (not approve or not allow_write):
                 audit.append({"step": step, "tool": tool,
                               "status": "waiting_approval"})
                 lines.append(
-                    "Saving a report needs approval; nothing was "
-                    "written. Re-run with approval to save it.")
+                    "Saving a report is not available here or needs "
+                    "local approval; nothing was written.")
                 status = "needs_approval"
                 continue
 
@@ -259,7 +259,8 @@ if __name__ == "__main__":
     parser.add_argument("--report-name", default="agent-report.md")
     args = parser.parse_args()
 
-    outcome = Agent().run(args.request, approve=args.approve,
+    approve = args.approve and input("Type yes to approve writing a report: ").strip() == "yes" if args.approve else False
+    outcome = Agent().run(args.request, approve=approve,
                           report_name=args.report_name)
     print(outcome["answer"])
     print("\nStatus:", outcome["status"])

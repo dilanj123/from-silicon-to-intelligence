@@ -12,8 +12,8 @@ INT8-quantised for CPU inference (Phase 2). Phase 3 adds cited
 retrieval: ask a question about a scenario and get the relevant
 passage quoted word for word, with a file and line citation.
 Phase 4 ties them together with a bounded agent: a small planner
-that may only call an allowlist of tools, needs approval before
-writing a file, and records every step it takes. Phase 5 serves
+that may only call an allowlist of tools, needs local interactive approval before
+writing a file; HTTP writes are disabled, and records every step it takes. Phase 5 serves
 the whole thing over a FastAPI HTTP API with a model card,
 prediction logging and a drift check.
 
@@ -45,8 +45,7 @@ flowchart LR
     R --> S[SQLite prediction log<br/>+ drift check]
 ```
 
-The split is group-disjoint and the feature scaler is fitted on the
-training set only, so nothing from the test traces leaks into training.
+Historical split correction: the original group IDs were unique per trace, so that split was effectively stratified random (scaler train-only still held). Corrective v2 uses whole runs (traces in a run share an offset), train/val/frozen-test, separate unseen-workload evaluation: see data/metrics_v2.json.
 Features are window aggregates — the generator's fault parameters are
 never used as inputs. Every model is scored on the same held-out
 270 traces with the same features, so the comparison is like for like.
@@ -253,3 +252,13 @@ Synthetic data only — no employer or customer material.
 ## Licence
 
 MIT — see [LICENSE](LICENSE).
+
+
+## Corrective increment (steps 0-5 + Phase 6 feasibility gate)
+- Baseline frozen in docs/BASELINE.md; historical metrics unchanged.
+- v2 grouped evaluation: unseen-seed test accuracy 0.9583 vs rules 0.7407; unseen-workload 0.9556; unknown combined faults abstained 0.5333 at validation-chosen threshold.
+- Inference benchmark (batch 1-270, p50/p95/p99, throughput, cold session, RSS, larger random-weight microbenchmark): data/metrics_benchmark.json. INT8 size win, no general speed claim.
+- API: HTTP agent writes denied even with approve=true (caller cannot self-approve); local CLI requires typed confirmation. Backends explicit: numpy / onnx_fp32 / onnx_int8 via Service(backend=...), /model identifies backend/precision.
+- Docker smoke: BLOCKED in this VM (podman crun cannot open sd-bus at pip install step); config present, deployment not claimed.
+- Phase 6: feasibility gate only, no ML yet — docs/PHASE6_FEASIBILITY.md. Verdict conditional narrow GO for delta-P99 regression, NO-GO generalisable fault ML on current Fabric artifacts.
+- Tests: scripts/run_tests.sh light|full (full fails if mandatory deps missing).

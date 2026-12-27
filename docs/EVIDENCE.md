@@ -155,3 +155,11 @@ latency 0.217 ms, p95 0.284 ms locally, 2/2 bad inputs
 rejected, drift flag fired on inputs 20 standard deviations
 from training means, 271 predictions logged to SQLite.
 Recorded in data/metrics_phase5.json. Local CPU only.
+
+
+## Corrective increment
+Status/provenance: PASS/B unless stated. Baseline docs/BASELINE.md (PASS/B).
+v2 metrics data/metrics_v2.json: train/val/test {'train': 648, 'validation': 216, 'test_frozen': 216, 'test_sha256': '8a5ce4aaf195f2d58cea87e9f164c9292eed15c8fd757584db4b1503f3f6cab8', 'boundary': 'whole runs; unseen-workload separate'}; unseen-seed softmax 0.9583, rules 0.7407; unseen-workload 0.9556; unknown abstention {'n': 90, 'abstained_fraction_at_validation_threshold': 0.5333, 'mean_confidence': 0.7674}.
+Benchmark data/metrics_benchmark.json (PASS/B, CPU, 1 thread). Docker BLOCKED/D in VM (crun sd-bus).
+HTTP writes disabled (PASS/B tests). Phase 6 feasibility PARTIAL/B, ML NOT RUN/D pending approval.
+Master-plan gates: G02-G05,G07,G09,G11,G12 partial; G06,G08,G13-G15,G18,G20,G21 not established; G23 not accepted.

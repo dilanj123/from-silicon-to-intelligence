@@ -1,0 +1,706 @@
+{
+  "version": "v2-corrective",
+  "seed": 20261228,
+  "n": 1080,
+  "classes": [
+    "benign",
+    "benign_shift",
+    "parser_backpressure",
+    "book_hazard",
+    "coherence_thrash",
+    "fifo_overflow_risk",
+    "timing_marginality",
+    "thermal_throttle",
+    "sensor_drift"
+  ],
+  "design": "9 classes x 3 workloads x 10 runs x 4 traces; traces in a run share an offset",
+  "split": {
+    "train": 648,
+    "validation": 216,
+    "test_frozen": 216,
+    "test_sha256": "8a5ce4aaf195f2d58cea87e9f164c9292eed15c8fd757584db4b1503f3f6cab8",
+    "boundary": "whole runs; unseen-workload separate"
+  },
+  "unseen_seed_test": {
+    "n": 216,
+    "rules": {
+      "accuracy": 0.7407,
+      "accuracy_ci95": [
+        0.6806,
+        0.7963
+      ],
+      "macro_f1": 0.7674,
+      "per_class": {
+        "benign": {
+          "precision": 0.3333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "support": 24
+        },
+        "benign_shift": {
+          "precision": 0.9444,
+          "recall": 0.7083,
+          "f1": 0.8095,
+          "support": 24
+        },
+        "parser_backpressure": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571,
+          "support": 24
+        },
+        "book_hazard": {
+          "precision": 0.6471,
+          "recall": 0.4583,
+          "f1": 0.5366,
+          "support": 24
+        },
+        "coherence_thrash": {
+          "precision": 1.0,
+          "recall": 0.9167,
+          "f1": 0.9565,
+          "support": 24
+        },
+        "fifo_overflow_risk": {
+          "precision": 0.9231,
+          "recall": 0.5,
+          "f1": 0.6486,
+          "support": 24
+        },
+        "timing_marginality": {
+          "precision": 1.0,
+          "recall": 0.7083,
+          "f1": 0.8293,
+          "support": 24
+        },
+        "thermal_throttle": {
+          "precision": 1.0,
+          "recall": 0.625,
+          "f1": 0.7692,
+          "support": 24
+        },
+        "sensor_drift": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 24
+        }
+      },
+      "confusion": [
+        [
+          24,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          17,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          18,
+          4,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          13,
+          0,
+          0,
+          11,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          22,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          11,
+          1,
+          0,
+          0,
+          0,
+          12,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          17,
+          0,
+          0
+        ],
+        [
+          7,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          15,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          24
+        ]
+      ]
+    },
+    "softmax": {
+      "accuracy": 0.9583,
+      "accuracy_ci95": [
+        0.9306,
+        0.9815
+      ],
+      "macro_f1": 0.9576,
+      "per_class": {
+        "benign": {
+          "precision": 0.9048,
+          "recall": 0.7917,
+          "f1": 0.8444,
+          "support": 24
+        },
+        "benign_shift": {
+          "precision": 0.8571,
+          "recall": 1.0,
+          "f1": 0.9231,
+          "support": 24
+        },
+        "parser_backpressure": {
+          "precision": 1.0,
+          "recall": 0.9583,
+          "f1": 0.9787,
+          "support": 24
+        },
+        "book_hazard": {
+          "precision": 1.0,
+          "recall": 0.875,
+          "f1": 0.9333,
+          "support": 24
+        },
+        "coherence_thrash": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 24
+        },
+        "fifo_overflow_risk": {
+          "precision": 0.96,
+          "recall": 1.0,
+          "f1": 0.9796,
+          "support": 24
+        },
+        "timing_marginality": {
+          "precision": 0.96,
+          "recall": 1.0,
+          "f1": 0.9796,
+          "support": 24
+        },
+        "thermal_throttle": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 24
+        },
+        "sensor_drift": {
+          "precision": 0.96,
+          "recall": 1.0,
+          "f1": 0.9796,
+          "support": 24
+        }
+      },
+      "confusion": [
+        [
+          19,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          24,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          23,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          21,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          24,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          24,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          24,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          24,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          24
+        ]
+      ]
+    },
+    "benign_shift_false_fault_rate": 0.0,
+    "abstention": {
+      "threshold_from_validation": 0.825,
+      "coverage": 0.8935,
+      "accepted_accuracy": 0.9896
+    }
+  },
+  "unseen_workload_test": {
+    "n": 360,
+    "softmax": {
+      "accuracy": 0.9556,
+      "accuracy_ci95": [
+        0.9333,
+        0.975
+      ],
+      "macro_f1": 0.955,
+      "per_class": {
+        "benign": {
+          "precision": 0.8718,
+          "recall": 0.85,
+          "f1": 0.8608,
+          "support": 40
+        },
+        "benign_shift": {
+          "precision": 1.0,
+          "recall": 0.825,
+          "f1": 0.9041,
+          "support": 40
+        },
+        "parser_backpressure": {
+          "precision": 0.975,
+          "recall": 0.975,
+          "f1": 0.975,
+          "support": 40
+        },
+        "book_hazard": {
+          "precision": 0.8889,
+          "recall": 1.0,
+          "f1": 0.9412,
+          "support": 40
+        },
+        "coherence_thrash": {
+          "precision": 0.9512,
+          "recall": 0.975,
+          "f1": 0.963,
+          "support": 40
+        },
+        "fifo_overflow_risk": {
+          "precision": 1.0,
+          "recall": 0.975,
+          "f1": 0.9873,
+          "support": 40
+        },
+        "timing_marginality": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 40
+        },
+        "thermal_throttle": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 40
+        },
+        "sensor_drift": {
+          "precision": 0.9302,
+          "recall": 1.0,
+          "f1": 0.9639,
+          "support": 40
+        }
+      },
+      "confusion": [
+        [
+          34,
+          0,
+          0,
+          2,
+          2,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          5,
+          33,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          39,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          40,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          39,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          39,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          40,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          40,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          40
+        ]
+      ]
+    },
+    "rules": {
+      "accuracy": 0.7611,
+      "accuracy_ci95": [
+        0.7222,
+        0.8056
+      ],
+      "macro_f1": 0.7679,
+      "per_class": {
+        "benign": {
+          "precision": 0.3448,
+          "recall": 1.0,
+          "f1": 0.5128,
+          "support": 40
+        },
+        "benign_shift": {
+          "precision": 1.0,
+          "recall": 0.125,
+          "f1": 0.2222,
+          "support": 40
+        },
+        "parser_backpressure": {
+          "precision": 1.0,
+          "recall": 0.825,
+          "f1": 0.9041,
+          "support": 40
+        },
+        "book_hazard": {
+          "precision": 0.7568,
+          "recall": 0.7,
+          "f1": 0.7273,
+          "support": 40
+        },
+        "coherence_thrash": {
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.8889,
+          "support": 40
+        },
+        "fifo_overflow_risk": {
+          "precision": 0.9677,
+          "recall": 0.75,
+          "f1": 0.8451,
+          "support": 40
+        },
+        "timing_marginality": {
+          "precision": 1.0,
+          "recall": 0.85,
+          "f1": 0.9189,
+          "support": 40
+        },
+        "thermal_throttle": {
+          "precision": 1.0,
+          "recall": 0.825,
+          "f1": 0.9041,
+          "support": 40
+        },
+        "sensor_drift": {
+          "precision": 1.0,
+          "recall": 0.975,
+          "f1": 0.9873,
+          "support": 40
+        }
+      },
+      "confusion": [
+        [
+          40,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          35,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          33,
+          5,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          12,
+          0,
+          0,
+          28,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          3,
+          32,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          0,
+          0,
+          0,
+          0,
+          30,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          34,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          33,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          39
+        ]
+      ]
+    }
+  },
+  "unknown_combined_faults": {
+    "n": 90,
+    "abstained_fraction_at_validation_threshold": 0.5333,
+    "mean_confidence": 0.7674
+  },
+  "historical_note": "Historical metrics.json used unique group per trace; that split was effectively stratified random. Preserved unchanged; v2 supersedes method.",
+  "limits": [
+    "synthetic generator-defined classes",
+    "unknowns are combined synthetic faults, not real unknown faults"
+  ]
+}

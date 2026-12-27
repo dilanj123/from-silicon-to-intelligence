@@ -1,0 +1,165 @@
+{
+  "device": "CPU",
+  "machine": "x86_64",
+  "threads": 1,
+  "warmup": 10,
+  "repeats": 100,
+  "boundary": "session.run only; preprocessing excluded, stated explicitly",
+  "diagnostic_mlp_40_64_9": {
+    "fp32": {
+      "cold_session_ms": 17.498,
+      "size_bytes": 13890,
+      "batches": {
+        "1": {
+          "p50_ms": 0.0093,
+          "p95_ms": 0.0118,
+          "p99_ms": 0.0525,
+          "throughput_per_s": 108003.0
+        },
+        "8": {
+          "p50_ms": 0.0103,
+          "p95_ms": 0.0111,
+          "p99_ms": 0.0247,
+          "throughput_per_s": 779347.3
+        },
+        "32": {
+          "p50_ms": 0.0134,
+          "p95_ms": 0.0139,
+          "p99_ms": 0.0235,
+          "throughput_per_s": 2388059.7
+        },
+        "128": {
+          "p50_ms": 0.0258,
+          "p95_ms": 0.029,
+          "p99_ms": 0.0431,
+          "throughput_per_s": 4966341.4
+        },
+        "270": {
+          "p50_ms": 0.0436,
+          "p95_ms": 0.0741,
+          "p99_ms": 0.0905,
+          "throughput_per_s": 6194720.7
+        }
+      },
+      "peak_rss_mb": 309.1
+    },
+    "int8": {
+      "cold_session_ms": 4.078,
+      "size_bytes": 6654,
+      "batches": {
+        "1": {
+          "p50_ms": 0.011,
+          "p95_ms": 0.0119,
+          "p99_ms": 0.0294,
+          "throughput_per_s": 90690.6
+        },
+        "8": {
+          "p50_ms": 0.0121,
+          "p95_ms": 0.0128,
+          "p99_ms": 0.0261,
+          "throughput_per_s": 663184.9
+        },
+        "32": {
+          "p50_ms": 0.0207,
+          "p95_ms": 0.0324,
+          "p99_ms": 0.0455,
+          "throughput_per_s": 1548062.5
+        },
+        "128": {
+          "p50_ms": 0.0263,
+          "p95_ms": 0.0606,
+          "p99_ms": 0.0719,
+          "throughput_per_s": 4868864.0
+        },
+        "270": {
+          "p50_ms": 0.0423,
+          "p95_ms": 0.0654,
+          "p99_ms": 0.1199,
+          "throughput_per_s": 6386980.0
+        }
+      },
+      "peak_rss_mb": 309.7
+    }
+  },
+  "larger_microbenchmark_40_512_512_9_random_weights": {
+    "fp32": {
+      "cold_session_ms": 4.028,
+      "size_bytes": 1153815,
+      "batches": {
+        "1": {
+          "p50_ms": 0.0339,
+          "p95_ms": 0.0488,
+          "p99_ms": 0.0553,
+          "throughput_per_s": 29484.6
+        },
+        "8": {
+          "p50_ms": 0.0707,
+          "p95_ms": 0.0856,
+          "p99_ms": 0.0943,
+          "throughput_per_s": 113095.8
+        },
+        "32": {
+          "p50_ms": 0.1921,
+          "p95_ms": 0.2216,
+          "p99_ms": 0.2714,
+          "throughput_per_s": 166602.9
+        },
+        "128": {
+          "p50_ms": 0.7046,
+          "p95_ms": 0.8114,
+          "p99_ms": 0.9335,
+          "throughput_per_s": 181663.0
+        },
+        "270": {
+          "p50_ms": 1.4589,
+          "p95_ms": 1.6106,
+          "p99_ms": 1.7183,
+          "throughput_per_s": 185076.9
+        }
+      },
+      "peak_rss_mb": 313.3
+    },
+    "int8": {
+      "cold_session_ms": 2.283,
+      "size_bytes": 295134,
+      "batches": {
+        "1": {
+          "p50_ms": 0.0179,
+          "p95_ms": 0.0192,
+          "p99_ms": 0.0365,
+          "throughput_per_s": 56017.7
+        },
+        "8": {
+          "p50_ms": 0.0286,
+          "p95_ms": 0.0389,
+          "p99_ms": 0.0408,
+          "throughput_per_s": 279251.6
+        },
+        "32": {
+          "p50_ms": 0.0735,
+          "p95_ms": 0.113,
+          "p99_ms": 0.1941,
+          "throughput_per_s": 435492.7
+        },
+        "128": {
+          "p50_ms": 0.2591,
+          "p95_ms": 0.3331,
+          "p99_ms": 0.5791,
+          "throughput_per_s": 494011.1
+        },
+        "270": {
+          "p50_ms": 0.5429,
+          "p95_ms": 0.6376,
+          "p99_ms": 0.8413,
+          "throughput_per_s": 497307.2
+        }
+      },
+      "peak_rss_mb": 313.3
+    },
+    "note": "microbenchmark only, not a better diagnostic model; random weights"
+  },
+  "limits": [
+    "CPU only, no GPU claim",
+    "tiny diagnostic model overhead-dominated"
+  ]
+}

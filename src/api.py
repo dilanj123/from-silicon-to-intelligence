@@ -10,7 +10,7 @@ Endpoints:
     GET  /model     model card: data hash, features, limits
     POST /predict   classify 40 window features
     POST /ask       cited retrieval answer, or a refusal
-    POST /agent     bounded agent request (approval for writes)
+    POST /agent     bounded agent request (writes disabled via HTTP)
     GET  /metrics   recorded results from every phase
 """
 
@@ -25,16 +25,16 @@ service = Service()
 
 
 class PredictRequest(BaseModel):
-    features: list[float] = Field(
+    features: list[float] = Field(max_length=40,
         description="40 window features, in FEATURE_NAMES order")
 
 
 class AskRequest(BaseModel):
-    question: str
+    question: str = Field(max_length=500)
 
 
 class AgentRequest(BaseModel):
-    request: str
+    request: str = Field(max_length=500)
     approve: bool = False
 
 
@@ -63,7 +63,7 @@ def ask(body: AskRequest):
 
 @app.post("/agent")
 def agent(body: AgentRequest):
-    return service.run_agent(body.request, approve=body.approve)
+    return service.run_agent(body.request)  # approve field ignored: caller cannot self-approve
 
 
 @app.get("/metrics")
