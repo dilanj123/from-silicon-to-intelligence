@@ -1,0 +1,11 @@
+{
+  "n_test": 270,
+  "accuracy_through_service": 0.9519,
+  "latency_ms_median": 0.217,
+  "latency_ms_p95": 0.284,
+  "bad_inputs_rejected": 2,
+  "bad_inputs_total": 2,
+  "drift_flagged_on_far_inputs": true,
+  "predictions_logged_to_sqlite": 271,
+  "note": "Local CPU serving of a tiny model. Latency is a sanity check, not a production benchmark."
+}

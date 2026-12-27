@@ -96,11 +96,17 @@ class Softmax:
         self.biases = biases
         return self
 
-    def predict(self, feature_rows):
-        """Return the most likely class number for each row."""
+    def predict_proba(self, feature_rows):
+        """Return a probability for every class, for each row."""
         scaled = (feature_rows - self.feature_mean) / self.feature_std
         scores = scaled @ self.weights + self.biases
-        return scores.argmax(axis=1)
+        scores = scores - scores.max(axis=1, keepdims=True)
+        probabilities = np.exp(scores)
+        return probabilities / probabilities.sum(axis=1, keepdims=True)
+
+    def predict(self, feature_rows):
+        """Return the most likely class number for each row."""
+        return self.predict_proba(feature_rows).argmax(axis=1)
 
 
 def group_split(labels, groups, test_fraction=0.25, seed=7):

@@ -1,0 +1,71 @@
+"""Phase 5: FastAPI serving for the earlier phases.
+
+Run locally:
+    pip install -r requirements-phase5.txt
+    uvicorn src.api:app --port 8000
+Then open http://127.0.0.1:8000/docs for the interactive API page.
+
+Endpoints:
+    GET  /health    is the service up, which model is loaded
+    GET  /model     model card: data hash, features, limits
+    POST /predict   classify 40 window features
+    POST /ask       cited retrieval answer, or a refusal
+    POST /agent     bounded agent request (approval for writes)
+    GET  /metrics   recorded results from every phase
+"""
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+from .service import Service
+
+
+app = FastAPI(title="from-silicon-to-intelligence")
+service = Service()
+
+
+class PredictRequest(BaseModel):
+    features: list[float] = Field(
+        description="40 window features, in FEATURE_NAMES order")
+
+
+class AskRequest(BaseModel):
+    question: str
+
+
+class AgentRequest(BaseModel):
+    request: str
+    approve: bool = False
+
+
+@app.get("/health")
+def health():
+    return service.health()
+
+
+@app.get("/model")
+def model():
+    return service.model_card()
+
+
+@app.post("/predict")
+def predict(body: PredictRequest):
+    try:
+        return service.predict(body.features)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error))
+
+
+@app.post("/ask")
+def ask(body: AskRequest):
+    return service.ask(body.question)
+
+
+@app.post("/agent")
+def agent(body: AgentRequest):
+    return service.run_agent(body.request, approve=body.approve)
+
+
+@app.get("/metrics")
+def metrics():
+    return service.recorded_metrics()

@@ -145,3 +145,12 @@ data/metrics_phase4.json.
 - classify_sample generates the requested synthetic scenario, so
   it demonstrates the pipeline end to end; it is not discovering
   faults in unknown telemetry.
+
+## Phase 5: serving
+
+Through the service layer on the held-out 270 traces: accuracy
+0.9519 (same as Phase 1, as expected — same model), median
+latency 0.217 ms, p95 0.284 ms locally, 2/2 bad inputs
+rejected, drift flag fired on inputs 20 standard deviations
+from training means, 271 predictions logged to SQLite.
+Recorded in data/metrics_phase5.json. Local CPU only.

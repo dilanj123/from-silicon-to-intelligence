@@ -13,7 +13,9 @@ retrieval: ask a question about a scenario and get the relevant
 passage quoted word for word, with a file and line citation.
 Phase 4 ties them together with a bounded agent: a small planner
 that may only call an allowlist of tools, needs approval before
-writing a file, and records every step it takes.
+writing a file, and records every step it takes. Phase 5 serves
+the whole thing over a FastAPI HTTP API with a model card,
+prediction logging and a drift check.
 
 ## How it works
 
@@ -36,6 +38,11 @@ flowchart LR
     N --> J
     N --> O[Save report<br/>approval required]
     N --> P[Audit list<br/>every step recorded]
+    Q[HTTP client] --> R[FastAPI service<br/>Phase 5]
+    R --> D
+    R --> J
+    R --> N
+    R --> S[SQLite prediction log<br/>+ drift check]
 ```
 
 The split is group-disjoint and the feature scaler is fitted on the
@@ -125,6 +132,31 @@ bounds hold, not that the planner understands arbitrary English —
 it does not; it matches keywords. Recorded run:
 [data/metrics_phase4.json](data/metrics_phase4.json).
 
+## Phase 5: serving and MLOps basics
+
+A FastAPI service (`src/api.py`) over a framework-free service
+layer (`src/service.py`): `/health`, `/model` (model card with
+data hash and limits), `/predict`, `/ask`, `/agent` and
+`/metrics`. Requests are validated, every prediction is logged
+to SQLite with its latency, and each prediction carries a drift
+check comparing the input with the training averages. A
+`Dockerfile` and `docker-compose.yml` are included.
+
+```bash
+pip install -r requirements-phase5.txt
+uvicorn src.api:app --port 8000
+python3 -m src.evaluate_phase5
+```
+
+Scored through the service on the same held-out 270 traces:
+accuracy 0.952, median latency 0.22 ms locally, bad inputs
+rejected, drift flag fires on inputs far from training data.
+Local CPU serving of a tiny model — a sanity check, not a
+production benchmark. Recorded run:
+[data/metrics_phase5.json](data/metrics_phase5.json).
+Reviewers: [docs/JOB_EVIDENCE.md](docs/JOB_EVIDENCE.md) maps
+each skill area to its evidence and lists what is not claimed.
+
 ## Run it
 
 Phase 1 (numpy only):
@@ -161,9 +193,12 @@ src/ask.py             Phase 3 command-line question answering
 src/evaluate_phase3.py Phase 3 run: labelled-question scores
 src/agent.py           Phase 4 bounded agent: planner, tools, audit
 src/evaluate_phase4.py Phase 4 run: labelled-task scores
+src/service.py         Phase 5 service layer: predict, drift, logging
+src/api.py             Phase 5 FastAPI HTTP API
+src/evaluate_phase5.py Phase 5 run: serving scores and latency
 tests/                 reproducibility, leakage, negative-control,
                        ONNX-parity, quantisation and citation
-                       tests (36 total)
+                       tests (45 total)
 models/                exported ONNX models (generated, gitignored)
 data/metrics*.json     recorded results for the pinned seed
 data/questions.json    labelled retrieval questions
@@ -205,7 +240,8 @@ scores show the mechanism works rather than proving quality on real
 documentation. Phase 4's planner is keyword matching, not language
 understanding, and its only write tool saves a markdown report
 under reports/; it cannot run commands, send anything, or touch
-real hardware. Serving (Phase 5) is planned but not in this repo yet.
+real hardware. Phase 5 serving is local only: no cloud
+deployment, real users, authentication or scale is claimed.
 
 Built with AI assistance; design, scope and acceptance checks are mine.
 Synthetic data only — no employer or customer material.
