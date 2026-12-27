@@ -35,5 +35,47 @@ Synthetic data only; no employer or customer material.
 
 ## Honest limits
 - Synthetic classes defined by generator; accuracy proves pipeline, not real hardware.
-- No PyTorch/RAG/agent/serving yet (later phases). No board/line-rate/production claims.
+- No RAG/agent/serving yet (later phases). No board/line-rate/production claims.
 - DMA/PCIe labelled not-modelled in scope, absent from Phase 1 taxonomy as a class.
+
+# Phase 2 Evidence — 27 Dec 2026
+
+PyTorch MLP + ONNX FP32 + dynamic INT8, CPU only. Same data, split
+and 40 window features as Phase 1. Full record:
+[data/metrics_phase2.json](../data/metrics_phase2.json).
+
+## Setup
+- MLP 40 -> 64 -> 9, ReLU, Adam lr 0.01, weight decay 1e-4,
+  200 full-batch epochs, seed 0, single thread. Final train loss 0.0025.
+- Scaler fitted on train only, stored inside the ONNX model.
+- torch 2.16.0+cpu, onnx 1.24.0, onnxruntime 1.32.0, numpy 2.5.5.
+- Hyperparameters fixed in code, not tuned on the test set.
+
+## Held-out metrics (270 traces)
+- PyTorch MLP: accuracy 0.9556 (95% CI [0.9259, 0.9778]), macro-F1 0.9558
+- ONNX FP32 (CPU): accuracy 0.9556, macro-F1 0.9558 (predictions
+  identical to PyTorch)
+- ONNX INT8 dynamic (CPU): accuracy 0.9556, macro-F1 0.9558
+- Phase 1 softmax reference: accuracy 0.9519, macro-F1 0.9516
+- Benign-shift false-fault rate (INT8): 0.0
+- FP32 vs INT8 prediction agreement: 1.0; max score difference 0.2177
+
+## Size and latency (CPU, x86_64)
+- Model size: FP32 13,890 bytes, INT8 6,654 bytes (52% smaller)
+- Median latency per 270-trace batch: FP32 0.041 ms, INT8 0.057 ms.
+  INT8 was not faster at this scale; runtime overhead dominates a
+  ~3k-parameter model. Size win, not speed win — measured, not assumed.
+  Latency varies between runs; the JSON records one measured run;
+  re-running regenerates the models in `models/`.
+
+## Tests
+- 16/16 unittest pass with Phase 2 deps (10 Phase 1 + 6 Phase 2:
+  scaler provenance, loss/accuracy, ONNX parity, INT8 size/agreement,
+  quantisation nodes present, single-row input).
+- Without torch, Phase 2 tests skip and Phase 1 tests still pass.
+
+## Honest limits
+- Synthetic classes defined by generator; accuracy proves the
+  pipeline, not real hardware. MLP barely beats linear softmax,
+  so classes are mostly linearly separable in feature space.
+- Dynamic INT8 on CPU only; no GPU or production-serving claim.

@@ -1,0 +1,4 @@
+numpy
+onnx
+onnxruntime
+# torch: install the CPU build, see README
