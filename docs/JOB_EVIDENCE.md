@@ -19,6 +19,7 @@ Anything not listed here is not claimed.
 | Docker | `Dockerfile` and `docker-compose.yml` |
 | Testing | 45 tests across phases, including leakage, negative-control, citation-verbatim, approval and validation tests |
 | RTL artifact analysis | Phase 6 pinned Fabric artifacts, hash-verified A/B reproduction, duplicate detection (`src/rtl_telemetry.py`) |
+| Experiment design | Phase 7A prospective RTL pilot design, leakage/independence boundaries, manifest validation (`docs/PHASE7_EXPERIMENT_DESIGN.md`); execution blocked, no ML claim |
 | Hardware domain | Scenarios modelled on parser/coherence/FIFO behaviour; links to RTL repos in the README |
 
 ## Not shown — do not read these into the project

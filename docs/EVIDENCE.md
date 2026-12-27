@@ -168,3 +168,14 @@ Master-plan gates: G02-G05,G07,G09,G11,G12 partial; G06,G08,G13-G15,G18,G20,G21 
 PASS/B: pinned Fabric artifacts (7bf79db) hash-verified, A/B findings
 and REJECT B verdict reproduced, W07/W08 duplication detected,
 4 tests. ML BLOCKED/D: no fault labels, ~12 workload groups.
+
+## Phase 7A design + verification of corrective increment/Phase 6
+Verification (PASS/B, developer-executed 27 Dec 2026): full test
+profile 52/52 before Phase 7A files; Phase 6 artifact hashes verify
+and REJECT B verdict/findings reproduce via `python3 -m
+src.rtl_telemetry`; HTTP approval field is ignored by the API
+(src/api.py) so callers cannot self-approve writes. ChatGPT review
+was conditional (no repo access), not independent reproduction.
+Phase 7A: design PASS/B, execution BLOCKED/D (qualified macOS
+toolchain + authorised Fabric TB backpressure knob required), ML
+NOT RUN. See docs/PHASE7_EXPERIMENT_DESIGN.md.

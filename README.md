@@ -274,3 +274,14 @@ detects that W07/W08 are exact duplicates. These are median-of-five
 simulation artifacts, not raw telemetry and not fault labels; fault
 ML is BLOCKED pending prospectively designed RTL experiments
 (docs/PHASE6_FEASIBILITY.md). Recorded: data/metrics_phase6.json.
+
+## Phase 7A: prospective RTL telemetry pilot (design only)
+
+[docs/PHASE7_EXPERIMENT_DESIGN.md](docs/PHASE7_EXPERIMENT_DESIGN.md)
+defines a 27-run pilot (3 workload families x nominal/backpressure/
+contention x 3 seeds, Architecture A) before any results exist, with
+a validated run manifest (`src/phase7_manifest.py`). No simulations
+have been run and no ML is authorised: execution is BLOCKED on a
+separately authorised Fabric testbench backpressure knob (the frozen
+benchmark endpoint is deterministic) and the qualified macOS toolchain
+host. Operating conditions are not hardware faults.
