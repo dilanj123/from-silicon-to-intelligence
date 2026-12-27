@@ -179,3 +179,12 @@ was conditional (no repo access), not independent reproduction.
 Phase 7A: design PASS/B, execution BLOCKED/D (qualified macOS
 toolchain + authorised Fabric TB backpressure knob required), ML
 NOT RUN. See docs/PHASE7_EXPERIMENT_DESIGN.md.
+
+## Phase 7A ready-delay knob + smoke pilot
+PASS/B (developer-executed, Linux Verilator 5.055, unqualified host):
+Fabric endpoint ready-delay added, default 0 = frozen behaviour,
+2 unit checks; smoke pilot W01/W03/W02 x delay 0/mean-4, seed
+0xFABC0001, 25+75 quota, 6/6 ARCH_BENCH_PASS. W03 stalls
+AW/AR/W 104/68/104 cycles at delay 4 vs 0 nominal; measurement
+cycles 353 -> 354. W01/W02 stall signal small. Full 27-run pilot
+NOT RUN; ML NOT RUN.

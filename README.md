@@ -275,13 +275,17 @@ simulation artifacts, not raw telemetry and not fault labels; fault
 ML is BLOCKED pending prospectively designed RTL experiments
 (docs/PHASE6_FEASIBILITY.md). Recorded: data/metrics_phase6.json.
 
-## Phase 7A: prospective RTL telemetry pilot (design only)
+## Phase 7A: prospective RTL telemetry pilot
 
 [docs/PHASE7_EXPERIMENT_DESIGN.md](docs/PHASE7_EXPERIMENT_DESIGN.md)
 defines a 27-run pilot (3 workload families x nominal/backpressure/
-contention x 3 seeds, Architecture A) before any results exist, with
-a validated run manifest (`src/phase7_manifest.py`). No simulations
-have been run and no ML is authorised: execution is BLOCKED on a
-separately authorised Fabric testbench backpressure knob (the frozen
-benchmark endpoint is deterministic) and the qualified macOS toolchain
-host. Operating conditions are not hardware faults.
+contention x 3 seeds, Architecture A), with a validated run manifest
+(`src/phase7_manifest.py`). The Fabric benchmark endpoint now has an
+optional ready-delay knob (`ARCH_BENCH_READY_DELAY_MEAN`, default 0 =
+frozen behaviour). A small smoke pilot (W01/W03/W02, delay 0 vs mean
+4, 25 warmup + 75 samples, Linux Verilator, unqualified host) passed
+6/6: backpressure stalls appeared (W03 target AW/AR/W stalls
+104/68/104 cycles) while measurement cycles barely moved, so the
+signal is in stall telemetry, not headline throughput. The full
+27-run pilot on the qualified host and any ML remain unauthorised.
+Operating conditions are not hardware faults.
