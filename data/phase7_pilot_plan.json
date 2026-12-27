@@ -1,4 +1,5 @@
 {
+  "kind": "experiment_schedule_not_validated_manifests",
   "status": "PLANNED_NOT_RUN",
   "n_runs": 27,
   "blockers": [

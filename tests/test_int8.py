@@ -70,6 +70,23 @@ class TestInt8Reference(unittest.TestCase):
         with self.assertRaises(ValueError):
             dot4_reference([127] * 4, [127] * 4, bias=INT32_MAX, shift=0)
 
+    def test_fractional_bias_and_accumulator_rejected(self):
+        # Audit probe: bias 1.9 used to truncate silently to 1.
+        with self.assertRaises(ValueError):
+            dot4_reference([1, 0, 0, 0], [1, 0, 0, 0], bias=1.9, shift=0)
+        with self.assertRaises(ValueError):
+            requantise(np.array([1.9]), 0)
+        with self.assertRaises(ValueError):
+            requantise(np.array([np.nan]), 0)
+        with self.assertRaises(ValueError):
+            dot4_reference([1.5, 0, 0, 0], [1, 0, 0, 0], bias=0, shift=0)
+        with self.assertRaises(ValueError):
+            dot4_reference([True, 0, 0, 0], [1, 0, 0, 0], bias=0, shift=0)
+        # Integer-valued floats remain legal.
+        result, _ = dot4_reference([1, 0, 0, 0], [1, 0, 0, 0],
+                                   bias=2.0, shift=0)
+        self.assertEqual(result, 3)
+
     def test_exported_model_artifact_hash_and_parity(self):
         import json
         from pathlib import Path
@@ -80,7 +97,11 @@ class TestInt8Reference(unittest.TestCase):
         self.assertEqual(len(model["weights1"]), 64)
         self.assertEqual(len(model["weights1"][0]), 40)
         self.assertEqual(len(model["weights2"]), 9)
-        self.assertEqual(len(model["samples"]), 16)
+        self.assertEqual(len(model["samples"]), 216)
+        # Representative: every class, 24 each. The old 16-sample
+        # slice was all benign (split ordering), now superseded.
+        self.assertEqual(set(model["class_counts"].values()), {24})
+        self.assertEqual(len(model["class_counts"]), 9)
         # Recompute every sample from exported integers alone.
         for sample in model["samples"]:
             hidden = []

@@ -133,23 +133,30 @@ module tb_int8_dot4;
             passed = passed + 1;
         end
         if (passed != total) fail("vector count mismatch");
+        // No surplus records: a reduced header count with extra
+        // vectors after it must fail, not pass a smaller test set.
+        code = $fscanf(fd, "%s", vec_path);
+        if (code == 1) fail("surplus records after declared vector count");
+        $fclose(fd);
 
         // Protocol: start while busy is ignored (bias must not reload).
+        // Non-saturating on purpose: 8*1=8, but a wrongly reloaded
+        // bias of 100 would give 108 -- a saturated expected value
+        // (the old 800->127 case) could not tell the two apart.
         vec = -1;
-        for (i = 0; i < 8; i = i + 1) begin a_vals[i] = 10; b_vals[i] = 10; end
         @(negedge clk);
         bias_in = 0; shift_in = 0; relu_in = 0; start = 1;
         @(negedge clk) start = 0;
-        a_in = {8'd10, 8'd10, 8'd10, 8'd10};
-        b_in = {8'd10, 8'd10, 8'd10, 8'd10};
+        a_in = {8'd1, 8'd1, 8'd1, 8'd1};
+        b_in = {8'd1, 8'd1, 8'd1, 8'd1};
         in_valid = 1; in_last = 0;
         @(negedge clk);
-        in_valid = 0; start = 1; bias_in = 999999;  // must be ignored
+        in_valid = 0; start = 1; bias_in = 100;  // must be ignored
         @(negedge clk) start = 0;
         in_valid = 1; in_last = 1;
         @(negedge clk);
         in_valid = 0; in_last = 0;
-        if (done !== 1'b1 || result !== 8'sd127)  // 8*100=800 saturates
+        if (done !== 1'b1 || result !== 8'sd8)
             fail("start-while-busy was not ignored");
 
         // Protocol: reset mid-run aborts to idle, then a fresh run works.

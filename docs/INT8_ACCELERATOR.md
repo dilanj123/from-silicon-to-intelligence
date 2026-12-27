@@ -57,10 +57,18 @@ Separate RTL gate: `scripts/run_rtl_tests.sh` (fails if no simulator).
 
 Trained-model parity: `data/int8_model.json` exports the trained
 integer model (hash-pinned); `scripts/check_int8_rtl_parity.py`
-runs every neuron of 16 frozen-test samples through the RTL in
-simulation — 1,168 dot products, hidden/score/prediction parity
-exact (`data/metrics_int8_rtl_parity.json`). Software-orchestrated
-simulation, not an autonomous full-MLP accelerator.
+runs every neuron of all 216 frozen-test samples (24 per class)
+through the RTL in simulation — 15,768 dot products (13,824 hidden
++ 1,944 score comparisons), hidden/score/prediction parity exact
+(`data/metrics_int8_rtl_parity.json`). The runner verifies the
+model payload hash itself. This is software-orchestrated,
+layer-wise arithmetic verification: second-layer inputs are the
+reference hidden activations, asserted identical to the RTL hidden
+outputs, so there is no implemented inter-layer data path and it
+is not an autonomous full-MLP accelerator. (The earlier
+16-sample/1,168-dot-product run was all benign-class samples due
+to split ordering; it is retained in the metrics file as
+superseded historical evidence only.)
 
 ```sh
 python3 -m scripts.make_int8_vectors

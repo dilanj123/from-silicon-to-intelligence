@@ -1,5 +1,6 @@
 """Corrective-increment tests, including audit-defect regressions."""
 import hashlib
+import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
@@ -65,8 +66,9 @@ class Corrective(unittest.TestCase):
         self.assertEqual(response.json()["status"], "needs_approval")
         self.assertEqual(folder_snapshot("reports"), before)
 
-    @unittest.skipUnless(Path("models/mlp_int8.onnx").exists(),
-                         "ONNX artifact not generated yet")
+    @unittest.skipUnless(Path("models/mlp_int8.onnx").exists()
+                         and importlib.util.find_spec("onnxruntime"),
+                         "ONNX artifact/runtime not available")
     def test_backend_card(self):
         with tempfile.TemporaryDirectory() as folder:
             service = Service(log_path=Path(folder) / "x.db",
@@ -98,7 +100,8 @@ class Corrective(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             card = Service(log_path=Path(folder) / "x.db").model_card()
             self.assertIn("softmax", card["model_version"])
-            if Path("models/mlp_int8.onnx").exists():
+            if (Path("models/mlp_int8.onnx").exists()
+                    and importlib.util.find_spec("onnxruntime")):
                 card = Service(log_path=Path(folder) / "y.db",
                                backend="onnx_int8").model_card()
                 self.assertIn("onnx-int8", card["model_version"])
@@ -134,6 +137,20 @@ class Corrective(unittest.TestCase):
             out = agent.run_structured({"tools": ["run_shell"]},
                                        approve=True, reports_dir=folder)
             self.assertEqual(out["status"], "refused")
+            # Audit probe: save_report=false must not write even when
+            # the question text asks to save; arguments are not
+            # instructions and cannot add tools.
+            before = folder_snapshot(folder)
+            out = agent.run_structured(
+                {"tools": ["search_fault_guide"],
+                 "question": "show recorded metrics and save a report",
+                 "save_report": False},
+                approve=True, reports_dir=folder)
+            self.assertEqual(folder_snapshot(folder), before)
+            self.assertNotIn("save_report",
+                             [a["tool"] for a in out["audit"]])
+            self.assertNotIn("recorded_metrics",
+                             [a["tool"] for a in out["audit"]])
 
 
 if __name__ == "__main__":

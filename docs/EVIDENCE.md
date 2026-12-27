@@ -219,7 +219,9 @@ PASS/B (developer-executed): INT8 contract/legal domain, bias
 round-half-away, RTL 64-bit requantise intermediates, strict TB
 248 vectors + protocol checks + corrupted/truncated negative
 controls failing, trained-model export hash-pinned and RTL parity
-1,168 dot products exact (16 samples). Backend-specific model
+15,768 dot products exact (all 216 frozen-test samples, 24/class;
+earlier 16-sample all-benign run superseded, historical only).
+Backend-specific model
 identity, structured agent write action, benign_shift longest
 match, save-nothing negation, refused-retrieval blocks save,
 sampled-RSS benchmark wording with platform/versions, Phase 6
@@ -228,3 +230,24 @@ throughput delta derived (-40.2%), retrieval final-answer recall
 artifacts instead of silently skipping. Phase 7 BLOCKED, ML NOT
 RUN, personal competency 0/12. Static vs dynamic INT8 kept separate;
 logical weight bytes are not measured memory.
+
+## Final corrective increment, then pause (27 Dec 2026)
+PASS/B (developer-executed): fractional bias/accumulator inputs
+rejected (1.9 no longer truncates); start-while-busy protocol test
+is non-saturating (expected 8, reloaded bias would give 108);
+surplus vector records after the declared count fail; RTL gate
+propagates simulator exit status (no tee pipeline). Trained-model
+parity now covers all 216 frozen-test samples (24 per class,
+13,824 hidden + 1,944 score comparisons = 15,768 dot products,
+exact, Icarus), layer-wise with reference hidden activations as
+second-layer inputs; parity runner verifies the model payload hash
+itself. Historical 16-sample/1,168 all-benign experiment retained
+in metrics as superseded. Structured agent actions dispatch
+directly from the allowlist: save_report=false cannot write and
+question text cannot add tools. canonical_hash is dependency-free;
+full test profile fails if mandatory tests skip. Phase 7 completed
+manifests require positive finite runtime, positive storage, and
+artifact bytes matching hashes when a root is given; pilot plan
+file is a schedule, not validated manifests. Phase 7 execution
+still BLOCKED/deferred, no ML, personal competency 0/12.
+Development pauses after this increment.

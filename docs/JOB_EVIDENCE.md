@@ -20,7 +20,7 @@ Anything not listed here is not claimed.
 | Testing | Full-profile suite (see README for current count), including leakage, negative-control, citation-verbatim, HTTP-write side-effect, tampered-artifact and validation tests |
 | RTL artifact analysis | Phase 6 pinned Fabric artifacts, hash-verified A/B reproduction, duplicate detection (`src/rtl_telemetry.py`) |
 | Experiment design | Phase 7A prospective RTL pilot design, leakage/independence boundaries, manifest validation (`docs/PHASE7_EXPERIMENT_DESIGN.md`); smoke pilot 6/6 on unqualified host, full pilot unauthorised, no ML claim |
-| Static INT8 to RTL | Static quantisation (train-only calibration), four-lane SystemVerilog dot product, 248-vector strict bench, trained-model RTL parity 1,168 dot products exact ([INT8_ACCELERATOR.md](INT8_ACCELERATOR.md)); synthesis only, no board/timing/speedup, not an autonomous accelerator |
+| Static INT8 to RTL | Static quantisation (train-only calibration), four-lane SystemVerilog dot product, 248-vector strict bench, layer-wise trained-model RTL parity 15,768 dot products exact (216 samples, 24/class) ([INT8_ACCELERATOR.md](INT8_ACCELERATOR.md)); synthesis only, no board/timing/speedup, not an autonomous accelerator |
 | Hardware domain | Scenarios modelled on parser/coherence/FIFO behaviour; links to RTL repos in the README |
 
 ## Not shown — do not read these into the project

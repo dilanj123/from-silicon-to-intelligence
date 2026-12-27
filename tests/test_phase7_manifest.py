@@ -61,6 +61,29 @@ class Phase7ManifestTests(unittest.TestCase):
         self.assertTrue(validate_planned(planned))
         self.assertEqual(validate_completed(good_record()), [])
 
+    def test_completed_needs_measured_runtime_and_storage(self):
+        # Audit probe: null runtime / negative storage used to pass.
+        for field, value in (("runtime_seconds", None),
+                             ("runtime_seconds", float("inf")),
+                             ("storage_bytes", -1),
+                             ("storage_bytes", None)):
+            record = good_record()
+            record[field] = value
+            self.assertTrue(validate_completed(record), (field, value))
+
+    def test_completed_artifact_bytes_checked_when_root_given(self):
+        import hashlib
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "events.jsonl").write_text("real bytes\n")
+            record = good_record()
+            record["artifacts"] = {"events.jsonl": hashlib.sha256(
+                b"real bytes\n").hexdigest()}
+            self.assertEqual(validate_completed(record, folder), [])
+            record["artifacts"] = {"events.jsonl": "a" * 64}
+            self.assertTrue(validate_completed(record, folder))
+
     def test_group_key_ignores_seed(self):
         first, second = good_record(), good_record()
         second["seed"] = 0xFABC1002

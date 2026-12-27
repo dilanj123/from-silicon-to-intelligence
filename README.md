@@ -322,7 +322,8 @@ prediction agreement, logical packed weights 75% smaller
 `rtl/int8_dot4.sv` is a four-lane INT8 dot-product engine (one
 output neuron, streaming interface) checked bit-exact against the
 Python reference on 248 directed + random vectors, plus
-trained-model parity (1,168 neuron dot products, 16 samples)
+layer-wise trained-model parity (15,768 neuron dot products,
+all 216 frozen-test samples, 24 per class)
 (`rtl/tb_int8_dot4.sv`, Icarus). Yosys ECP5 synthesis: 812 LUT4 (after 64-bit requantise widening; was 799),
 4 DSP multipliers, 48 FF — SYNTH only, no board, no timing, and no
 speedup claim: at 3,136 weights, overhead would likely dominate.
@@ -338,8 +339,18 @@ Details and limits: docs/INT8_ACCELERATOR.md.
   checked, $fatal on any failure; 248 vectors (131 ordinary outputs).
   `scripts/run_rtl_tests.sh` is the separate RTL gate.
 - Trained model exported hash-pinned (`data/int8_model.json`);
-  software-orchestrated RTL parity exact over 1,168 dot products.
-  Not an autonomous accelerator; no speedup claim.
+  software-orchestrated, layer-wise RTL parity exact over 15,768
+  dot products (all 216 frozen-test samples, 24 per class; the
+  earlier 16-sample/1,168 experiment was all benign and is kept
+  only as historical evidence). Not an autonomous accelerator,
+  not an implemented inter-layer data path; no speedup claim.
+- Final corrective increment (27 Dec 2026 audit): fractional
+  bias/accumulator rejected; non-saturating start-while-busy test;
+  surplus vector records rejected; RTL script propagates simulator
+  failure; structured agent dispatch cannot write when
+  save_report=false; artifact hash verification needs no PyTorch;
+  full test profile fails on mandatory skips. Development then
+  pauses for Dilan's personal competency work (0/12).
 - Serving identity is backend-specific; agent writes prefer the
   structured action (`run_structured`), benign_shift matching fixed,
   refused retrieval blocks saves; benchmark memory is sampled RSS,

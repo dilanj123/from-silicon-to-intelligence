@@ -13,7 +13,9 @@ Spec (v1, deliberately simple so a human can check it by hand):
   final accumulator in signed INT32 range; dot-product length a
   multiple of 4 in [4, 4096] for the RTL streaming interface.
   Callers must keep bias + sum(products) inside INT32: the Python
-  reference raises outside it, the RTL accumulator would wrap.
+  reference raises outside it. The RTL accumulator is a fixed-width
+  wrapping INT32 with no overflow detection, so staying inside the
+  domain (bias, length and operands) is the caller's guarantee.
   Worst case check: 4096 products of at most 16384 sum to 67,108,864,
   so any bias with |bias| <= 2^31-1-67,108,864 is safe at max length;
   the trained MLP (lengths 40/64, small biases) is far inside.
@@ -43,15 +45,45 @@ def round_half_away(values):
     return np.sign(values) * np.floor(np.abs(values) + 0.5)
 
 
+def _integer_array(values, name):
+    """Values as int64, rejecting fractional/non-finite/bool input.
+
+    The contract says integer bias/accumulator: 1.9 must raise, not
+    silently truncate to 1. Integer-valued floats (2.0) are accepted.
+    """
+    raw = np.asarray(values)
+    if raw.dtype == bool:
+        raise ValueError(f"{name} must be integer, got bool")
+    if raw.dtype.kind == "f":
+        if not np.all(np.isfinite(raw)) or not np.all(raw == np.floor(raw)):
+            raise ValueError(f"{name} must be integer-valued, got {values!r}")
+    elif raw.dtype.kind not in "iu":
+        # Objects/strings/None: try elementwise, reject anything odd.
+        flat = []
+        for value in raw.ravel():
+            if isinstance(value, bool) or int(value) != value:
+                raise ValueError(f"{name} must be integer, got {value!r}")
+            flat.append(int(value))
+        raw = np.array(flat, dtype=np.int64).reshape(raw.shape)
+    return raw.astype(np.int64)
+
+
 def check_shift(shift):
-    if int(shift) != shift or not 0 <= int(shift) <= MAX_SHIFT:
+    if isinstance(shift, bool):
+        raise ValueError(f"shift must be an integer in [0, {MAX_SHIFT}], "
+                         f"got {shift!r}")
+    try:
+        whole = int(shift) == shift
+    except (TypeError, ValueError):
+        whole = False
+    if not whole or not 0 <= int(shift) <= MAX_SHIFT:
         raise ValueError(f"shift must be an integer in [0, {MAX_SHIFT}], "
                          f"got {shift!r}")
     return int(shift)
 
 
 def check_int32(values, name):
-    values = np.asarray(values, dtype=np.int64)
+    values = _integer_array(values, name)
     if values.size and (values.min() < INT32_MIN
                         or values.max() > INT32_MAX):
         raise ValueError(f"{name} outside signed INT32 range")
@@ -115,10 +147,15 @@ def dot4_reference(a_values, b_values, bias, shift, relu=False):
         raise ValueError("dot length must be a multiple of 4 in "
                          f"[4, {MAX_DOT_LENGTH}]")
     for value in a_values + b_values:
-        if int(value) != value or not -128 <= int(value) <= 127:
+        if isinstance(value, bool):
             raise ValueError(f"operand {value!r} is not signed INT8")
-    check_int32([bias], "bias")
-    total = int(bias)
+        try:
+            whole = int(value) == value
+        except (TypeError, ValueError):
+            whole = False
+        if not whole or not -128 <= int(value) <= 127:
+            raise ValueError(f"operand {value!r} is not signed INT8")
+    total = int(check_int32([bias], "bias")[0])
     for a, b in zip(a_values, b_values):
         total += int(a) * int(b)
     check_int32([total], "accumulator (bias + products)")

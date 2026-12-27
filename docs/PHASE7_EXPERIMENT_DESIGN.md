@@ -32,6 +32,8 @@ Checked against dilanj123/fabric-under-pressure at commit 7bf79db:
   target, 2-cycle read-start and B-response latency, one read beat per
   cycle, AW/AR accepted whenever the target queue has capacity. There
   is **no ready-delay / backpressure knob** in the benchmark path.
+  (Historical, as first written: the knob was later added in Fabric
+  be92f77, default 0 = frozen behaviour; see section 4 C1.)
   Randomised endpoint delays exist only in functional verification,
   which uses a different generator and seed family and must not be
   mixed into a performance dataset.
@@ -170,9 +172,12 @@ manifest is not data.
 
 Execution needs, separately authorised:
 
-1. A Fabric-repo testbench change adding the C1 endpoint ready-delay
-   parameter (default = frozen deterministic behaviour), with a
-   regression check that C0 reproduces existing behaviour.
+1. [Done, Fabric be92f77] A Fabric-repo testbench change adding the
+   C1 endpoint ready-delay parameter (default = frozen deterministic
+   behaviour). Still outstanding: C2 contention change, opt-in
+   window telemetry, and validated planned manifests generated from
+   the schedule (`data/phase7_pilot_plan.json` is an experiment
+   schedule, not a collection of validated manifests).
 2. Runs on the qualified macOS host with OSS CAD Suite 20260920, or a
    newly qualified toolchain recorded as such — not silent substitution.
 

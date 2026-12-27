@@ -181,33 +181,109 @@ class Agent:
     def run_structured(self, action, approve=False,
                        report_name="agent-report.md",
                        reports_dir="reports", allow_write=True):
-        """Explicit structured action, e.g.
-        {"tools": ["recorded_metrics"], "save_report": True}.
+        """Explicit structured action, dispatched directly.
 
-        Local writes are requested by this field, not inferred from
-        free-text negation. The same bounds apply: allowlist only,
-        approval + allow_write required, prerequisites must succeed.
+        Example: {"tools": ["recorded_metrics"], "save_report": True}.
+        Tool names come only from the validated allowlist; "question"
+        and "scenario" are arguments to those tools, never reparsed
+        as instructions, so text inside them cannot add tools. The
+        save_report field is the only way to request a write: with
+        save_report false (or absent) nothing is written, whatever
+        the question says. Approval + allow_write still required.
         """
-        tools = list(action.get("tools", []))
-        if action.get("save_report"):
-            tools.append("save_report")
+        if not isinstance(action, dict):
+            return {"status": "refused", "answer": "Refused: action "
+                    "must be an object.", "audit": []}
+        tools = action.get("tools", [])
+        save = action.get("save_report", False)
+        if (not isinstance(tools, list)
+                or not all(isinstance(t, str) for t in tools)
+                or not isinstance(save, bool)):
+            return {"status": "refused", "answer": "Refused: tools "
+                    "must be a list of names, save_report a boolean.",
+                    "audit": []}
         unknown = [t for t in tools if t not in TOOLS]
-        if unknown or not tools:
+        if unknown or (not tools and not save):
             return {"status": "refused",
                     "answer": f"Refused: unknown or empty tools {unknown}.",
                     "audit": []}
-        # Reuse run() by expressing the action in its planner's words
-        # only for read tools; the write decision stays structured.
-        phrases = {"classify_sample": "classify " + str(action.get("scenario", "")),
-                   "search_fault_guide": str(action.get("question", "explain")),
-                   "recorded_metrics": "show recorded metrics"}
-        request = " and ".join(phrases[t] for t in tools
-                               if t != "save_report")
-        if "save_report" in tools:
-            request = (request + " and save a report").strip()
-        return self.run(request, approve=approve,
-                        report_name=report_name, reports_dir=reports_dir,
-                        allow_write=allow_write)
+        if "save_report" in tools and not save:
+            return {"status": "refused", "answer": "Refused: writing "
+                    "is requested only by save_report=true.", "audit": []}
+        tools = [t for t in tools if t != "save_report"]
+        if save:
+            tools.append("save_report")
+
+        scenario = action.get("scenario")
+        question = action.get("question")
+        audit, lines = [], []
+        status = "done"
+        prerequisite_failed = False
+        for step, tool in enumerate(tools, start=1):
+            if step > MAX_STEPS:
+                audit.append({"step": step, "tool": tool,
+                              "status": "blocked_step_limit"})
+                status = "blocked"
+                break
+            if tool == "save_report":
+                if not approve or not allow_write:
+                    audit.append({"step": step, "tool": tool,
+                                  "status": "waiting_approval"})
+                    lines.append("Saving a report is not available here "
+                                 "or needs local approval; nothing was "
+                                 "written.")
+                    status = "needs_approval"
+                    continue
+                if prerequisite_failed or not lines:
+                    audit.append({"step": step, "tool": tool,
+                                  "status": "blocked_prerequisite"})
+                    lines.append("Nothing was written: the request is "
+                                 "incomplete.")
+                    if status == "done":
+                        status = "needs_input"
+                    continue
+                result = self.save_report(
+                    report_name, "\n\n".join(lines) + "\n",
+                    folder_name=reports_dir)
+                lines.append(f"Saved report to {result['saved']}.")
+            elif tool == "classify_sample":
+                if scenario not in CLASSES:
+                    audit.append({"step": step, "tool": tool,
+                                  "status": "needs_scenario"})
+                    lines.append("Which scenario? Name one of: "
+                                 + ", ".join(CLASSES) + ".")
+                    status = "needs_input"
+                    prerequisite_failed = True
+                    continue
+                result = self.classify_sample(scenario)
+                lines.append(
+                    f"Synthetic {result['sample_scenario']} sample: "
+                    f"classifier says {result['predicted']}, rules say "
+                    f"{result['rule_baseline']}. Channel averages: "
+                    f"{result['channel_averages']}.")
+            elif tool == "search_fault_guide":
+                query = question if isinstance(question, str) and question \
+                    else HEADINGS.get(scenario)
+                if not query:
+                    audit.append({"step": step, "tool": tool,
+                                  "status": "needs_input"})
+                    lines.append("What should I look up in the guide?")
+                    status = "needs_input"
+                    prerequisite_failed = True
+                    continue
+                result = answer(query, index=self.index)
+                lines.append(result["text"])
+                if result["refused"]:
+                    prerequisite_failed = True
+                    if tools == ["search_fault_guide"]:
+                        status = "refused"
+            else:  # recorded_metrics, the only remaining allowlist tool
+                result = self.recorded_metrics()
+                lines.append(f"Recorded metrics: {result}")
+            audit.append({"step": step, "tool": tool,
+                          "status": "executed", "result": result})
+        return {"status": status, "answer": "\n\n".join(lines),
+                "audit": audit}
 
     def run(self, request, approve=False, report_name="agent-report.md",
             reports_dir="reports", allow_write=True):
