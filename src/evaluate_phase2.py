@@ -14,7 +14,7 @@ import numpy as np
 import onnxruntime as ort
 
 from .generator import CLASSES, data_hash, features, generate
-from .models import group_split, metrics
+from .models import benign_shift_false_fault_rate, group_split, metrics
 from .pytorch_mlp import export_onnx, predict_with_torch, quantise_int8, train_mlp
 
 FP32_PATH = "models/mlp_fp32.onnx"
@@ -49,24 +49,6 @@ def median_latency_ms(path, feature_rows, repeats=50):
         times.append((time.perf_counter() - start) * 1000)
 
     return round(statistics.median(times), 3)
-
-
-def false_fault_rate(labels, predictions):
-    """How often a benign workload shift is reported as a fault."""
-    benign_shift = CLASSES.index("benign_shift")
-    fault_classes = set(range(2, len(CLASSES)))
-
-    false_faults = 0
-    total = 0
-    for true_label, predicted_label in zip(labels, predictions):
-        if true_label == benign_shift:
-            total += 1
-            if predicted_label in fault_classes:
-                false_faults += 1
-
-    if total == 0:
-        return 0.0
-    return round(false_faults / total, 4)
 
 
 def run():
@@ -111,7 +93,7 @@ def run():
         "onnx_fp32": metrics(test_labels, fp32_predictions),
         "onnx_int8_dynamic": metrics(test_labels, int8_predictions),
         "benign_shift_false_fault_rate_int8":
-            false_fault_rate(test_labels, int8_predictions),
+            benign_shift_false_fault_rate(test_labels, int8_predictions),
         "fp32_int8_prediction_agreement":
             round(float((fp32_predictions == int8_predictions).mean()), 4),
         "fp32_int8_max_score_difference":

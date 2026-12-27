@@ -3,7 +3,8 @@
 import json
 
 from .generator import CLASSES, data_hash, features, generate
-from .models import Softmax, group_split, metrics, rule_baseline
+from .models import (Softmax, benign_shift_false_fault_rate,
+                     group_split, metrics, rule_baseline)
 
 
 def run():
@@ -24,22 +25,9 @@ def run():
     model_scores = metrics(labels[test_rows], predictions)
 
     # 5. Negative control: a benign workload shift should not be
-    #    reported as a fault. Count how often that happens.
-    benign_shift = CLASSES.index("benign_shift")
-    fault_classes = set(range(2, len(CLASSES)))
-
-    false_faults = 0
-    benign_shift_total = 0
-    for true_label, predicted_label in zip(labels[test_rows], predictions):
-        if true_label == benign_shift:
-            benign_shift_total += 1
-            if predicted_label in fault_classes:
-                false_faults += 1
-
-    if benign_shift_total > 0:
-        false_fault_rate = false_faults / benign_shift_total
-    else:
-        false_fault_rate = 0.0
+    #    reported as a fault.
+    false_fault_rate = benign_shift_false_fault_rate(
+        labels[test_rows], predictions)
 
     result = {
         "seed": 20261227,
@@ -51,7 +39,7 @@ def run():
         "chance_accuracy": round(1 / len(CLASSES), 4),
         "rule_baseline": rule_scores,
         "softmax_classifier": model_scores,
-        "benign_shift_false_fault_rate": round(false_fault_rate, 4),
+        "benign_shift_false_fault_rate": false_fault_rate,
         "leakage_controls": [
             "group-disjoint split",
             "scaler fit on train only",

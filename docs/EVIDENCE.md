@@ -1,18 +1,20 @@
-# Phase 1 Evidence — 27 Dec 2026
+# Evidence — 27 Dec 2026
+
+## Phase 1
 
 Synthetic data only; no employer or customer material.
 
-## Dataset
+### Dataset
 - 1080 traces, 9 classes, train 810 / held-out test 270, seed 20261227
 - Data SHA256 `ba82add24c41fcc967561165b9b2322d5f56a5460843e775429cc2027ade4cd3`
 - Chance accuracy 0.1111
 
-## Held-out metrics
+### Held-out metrics
 - Rule baseline: accuracy 0.6963, macro-F1 0.7245
 - Softmax classifier: accuracy 0.9519 (95% CI [0.9258, 0.9778]), macro-F1 0.9516
 - Benign-shift false-fault rate: 0.0
 
-## Per-class (classifier)
+### Per-class (classifier)
 | class | precision | recall | F1 | support |
 |---|---|---|---|---|
 | benign | 0.8889 | 0.8 | 0.8421 | 30 |
@@ -25,26 +27,26 @@ Synthetic data only; no employer or customer material.
 | thermal_throttle | 1.0 | 1.0 | 1.0 | 30 |
 | sensor_drift | 1.0 | 1.0 | 1.0 | 30 |
 
-## Leakage controls
+### Leakage controls
 - group-disjoint split
 - scaler fit on train only
 - features are window aggregates, no injection parameters
 
-## Tests
+### Tests
 - 10/10 unittest pass (reproducibility, group split, scaler train-only, negative control, confusion sums).
 
-## Honest limits
+### Honest limits
 - Synthetic classes defined by generator; accuracy proves pipeline, not real hardware.
 - No RAG/agent/serving yet (later phases). No board/line-rate/production claims.
 - DMA/PCIe labelled not-modelled in scope, absent from Phase 1 taxonomy as a class.
 
-# Phase 2 Evidence — 27 Dec 2026
+## Phase 2
 
 PyTorch MLP + ONNX FP32 + dynamic INT8, CPU only. Same data, split
 and 40 window features as Phase 1. Full record:
 [data/metrics_phase2.json](../data/metrics_phase2.json).
 
-## Setup
+### Setup
 - MLP 40 -> 64 -> 9, ReLU, Adam lr 0.01, weight decay 1e-4,
   200 full-batch epochs, seed 0, single thread. Final train loss 0.0025.
 - Scaler fitted on train only, stored inside the ONNX model.
@@ -60,7 +62,7 @@ and 40 window features as Phase 1. Full record:
 - Benign-shift false-fault rate (INT8): 0.0
 - FP32 vs INT8 prediction agreement: 1.0; max score difference 0.2177
 
-## Size and latency (CPU, x86_64)
+### Size and latency (CPU, x86_64)
 - Model size: FP32 13,890 bytes, INT8 6,654 bytes (52% smaller)
 - Median latency per 270-trace batch: FP32 0.041 ms, INT8 0.057 ms.
   INT8 was not faster at this scale; runtime overhead dominates a
@@ -68,13 +70,13 @@ and 40 window features as Phase 1. Full record:
   Latency varies between runs; the JSON records one measured run;
   re-running regenerates the models in `models/`.
 
-## Tests
+### Tests
 - 16/16 unittest pass with Phase 2 deps (10 Phase 1 + 6 Phase 2:
   scaler provenance, loss/accuracy, ONNX parity, INT8 size/agreement,
   quantisation nodes present, single-row input).
 - Without torch, Phase 2 tests skip and Phase 1 tests still pass.
 
-## Honest limits
+### Honest limits
 - Synthetic classes defined by generator; accuracy proves the
   pipeline, not real hardware. MLP barely beats linear softmax,
   so classes are mostly linearly separable in feature space.

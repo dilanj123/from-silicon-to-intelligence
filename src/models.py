@@ -88,7 +88,8 @@ class Softmax:
             gradient = (probabilities - targets) / n_rows
 
             # One gradient descent step. Weight decay keeps weights small.
-            weights = weights - learning_rate * (scaled.T @ gradient + weight_decay * weights)
+            step = scaled.T @ gradient + weight_decay * weights
+            weights = weights - learning_rate * step
             biases = biases - learning_rate * gradient.sum(axis=0)
 
         self.weights = weights
@@ -135,9 +136,11 @@ def group_split(labels, groups, test_fraction=0.25, seed=7):
 
 def class_scores(labels, predictions, class_number):
     """Precision, recall and F1 for one class."""
-    true_positive = int(((labels == class_number) & (predictions == class_number)).sum())
-    false_positive = int(((labels != class_number) & (predictions == class_number)).sum())
-    false_negative = int(((labels == class_number) & (predictions != class_number)).sum())
+    predicted = predictions == class_number
+    actual = labels == class_number
+    true_positive = int((actual & predicted).sum())
+    false_positive = int((~actual & predicted).sum())
+    false_negative = int((actual & ~predicted).sum())
 
     if true_positive + false_positive > 0:
         precision = true_positive / (true_positive + false_positive)
@@ -192,7 +195,8 @@ def metrics(labels, predictions):
     for true_class in range(len(CLASSES)):
         row = []
         for predicted_class in range(len(CLASSES)):
-            count = int(((labels == true_class) & (predictions == predicted_class)).sum())
+            match = (labels == true_class) & (predictions == predicted_class)
+            count = int(match.sum())
             row.append(count)
         confusion.append(row)
 
@@ -203,3 +207,25 @@ def metrics(labels, predictions):
         "per_class": per_class,
         "confusion": confusion,
     }
+
+
+def benign_shift_false_fault_rate(labels, predictions):
+    """How often a benign workload shift is reported as a fault.
+
+    This is the negative control: a harmless change in workload
+    should not be called a fault.
+    """
+    benign_shift = CLASSES.index("benign_shift")
+    fault_classes = set(range(2, len(CLASSES)))
+
+    false_faults = 0
+    total = 0
+    for true_label, predicted_label in zip(labels, predictions):
+        if true_label == benign_shift:
+            total += 1
+            if predicted_label in fault_classes:
+                false_faults += 1
+
+    if total == 0:
+        return 0.0
+    return round(false_faults / total, 4)
