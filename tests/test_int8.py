@@ -8,7 +8,9 @@ import unittest
 
 import numpy as np
 
-from src.int8_reference import dot4_reference, power_of_two_scale, quantise, requantise
+from src.int8_reference import (INT32_MAX, INT32_MIN, dot4_reference,
+                                power_of_two_scale, quantise, requantise,
+                                round_half_away)
 
 
 class TestInt8Reference(unittest.TestCase):
@@ -39,6 +41,62 @@ class TestInt8Reference(unittest.TestCase):
     def test_quantise_saturates(self):
         self.assertEqual(quantise(np.array([1000.0]), 1.0)[0], 127)
         self.assertEqual(quantise(np.array([-1000.0]), 1.0)[0], -128)
+
+
+    def test_int32_boundaries_do_not_overflow(self):
+        # The old RTL overflow case, pinned in the reference too.
+        self.assertEqual(int(requantise(np.array([INT32_MAX]), 1)[0]), 127)
+        self.assertEqual(int(requantise(np.array([INT32_MIN]), 1)[0]), -128)
+        self.assertEqual(int(requantise(np.array([INT32_MIN]), 31)[0]), -1)
+        self.assertEqual(int(requantise(np.array([1 << 30]), 31)[0]), 1)
+        self.assertEqual(int(requantise(np.array([-(1 << 30)]), 31)[0]), -1)
+
+    def test_bias_rounding_is_half_away_not_bankers(self):
+        # np.round(2.5)=2 and np.round(-2.5)=-2; spec says 3 and -3.
+        self.assertEqual(round_half_away(np.array([2.5, -2.5, 0.5])).tolist(),
+                         [3.0, -3.0, 1.0])
+
+    def test_illegal_domain_rejected(self):
+        with self.assertRaises(ValueError):
+            requantise(np.array([10]), -1)      # no left shifts
+        with self.assertRaises(ValueError):
+            requantise(np.array([10]), 32)      # RTL port is 5 bits
+        with self.assertRaises(ValueError):
+            requantise(np.array([INT32_MAX + 1]), 0)
+        with self.assertRaises(ValueError):
+            dot4_reference([1, 2], [1, 2], bias=0, shift=0)  # not mult of 4
+        with self.assertRaises(ValueError):
+            dot4_reference([128, 0, 0, 0], [1, 0, 0, 0], bias=0, shift=0)
+        with self.assertRaises(ValueError):
+            dot4_reference([127] * 4, [127] * 4, bias=INT32_MAX, shift=0)
+
+    def test_exported_model_artifact_hash_and_parity(self):
+        import json
+        from pathlib import Path
+        from scripts.export_int8_model import canonical_hash
+        model = json.loads(Path("data/int8_model.json").read_text())
+        payload = {k: v for k, v in model.items() if k != "payload_sha256"}
+        self.assertEqual(canonical_hash(payload), model["payload_sha256"])
+        self.assertEqual(len(model["weights1"]), 64)
+        self.assertEqual(len(model["weights1"][0]), 40)
+        self.assertEqual(len(model["weights2"]), 9)
+        self.assertEqual(len(model["samples"]), 16)
+        # Recompute every sample from exported integers alone.
+        for sample in model["samples"]:
+            hidden = []
+            for neuron in range(64):
+                value, _ = dot4_reference(
+                    sample["quantised_inputs"], model["weights1"][neuron],
+                    model["bias1"][neuron], model["shift1"], relu=True)
+                hidden.append(value)
+            self.assertEqual(hidden, sample["hidden"])
+            scores = []
+            for neuron in range(9):
+                value, _ = dot4_reference(
+                    hidden, model["weights2"][neuron],
+                    model["bias2"][neuron], model["shift2"])
+                scores.append(value)
+            self.assertEqual(scores, sample["scores"])
 
 
 if __name__ == "__main__":

@@ -12,7 +12,13 @@
 // agree bit for bit.
 //
 // Interface:
-//   start      pulse to begin a new dot product (loads bias/shift/relu)
+//   start      pulse to begin a new dot product (loads bias/shift/relu);
+//              ignored while busy (restart requires reset or done)
+// Legal domain: shift 0..31 (right shift only), bias and the final
+// accumulator (bias + products) inside signed INT32 -- the caller
+// must guarantee that; the accumulator wraps outside it. Reset
+// during execution aborts to idle with result 0. in_valid bubbles
+// are allowed: busy holds, nothing accumulates.
 //   in_valid   four pairs on a_in/b_in are valid this cycle
 //   in_last    this is the final group of four (pad with zeros)
 //   done       pulses for one cycle with result valid
@@ -54,21 +60,25 @@ module int8_dot4 (
     end
 
     // Requantise: round half away from zero, then saturate.
-    // Written as a function so the rounding rule lives in one place.
+    // Intermediates are 64-bit: with a 32-bit magnitude, adding the
+    // rounding half at INT32_MAX overflows, and negating INT32_MIN
+    // has no 32-bit answer. Widening makes both exact.
     function automatic logic signed [7:0] requantise(
         input logic signed [31:0] value,
         input logic        [4:0]  shift,
         input logic               relu
     );
-        logic signed [31:0] rounded;
-        logic signed [31:0] magnitude;
+        logic signed [63:0] wide;
+        logic signed [63:0] magnitude;
+        logic signed [63:0] rounded;
         begin
+            wide = 64'(value);
             if (shift == 0) begin
-                rounded = value;
+                rounded = wide;
             end else begin
-                magnitude = (value >= 0 ? value : -value);
-                magnitude = (magnitude + (32'sd1 <<< (shift - 1))) >>> shift;
-                rounded = (value >= 0 ? magnitude : -magnitude);
+                magnitude = (wide >= 0 ? wide : -wide);
+                magnitude = (magnitude + (64'sd1 <<< (shift - 1))) >>> shift;
+                rounded = (wide >= 0 ? magnitude : -magnitude);
             end
             if (rounded > 127)
                 rounded = 127;
@@ -90,7 +100,7 @@ module int8_dot4 (
             result  <= 8'sd0;
         end else begin
             done <= 1'b0;
-            if (start) begin
+            if (start && !busy) begin
                 acc     <= bias_in;
                 shift_q <= shift_in;
                 relu_q  <= relu_in;

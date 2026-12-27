@@ -1,0 +1,15 @@
+{
+  "method": "software-orchestrated RTL simulation (Icarus), one int8_dot4 dot product per neuron",
+  "model_payload_sha256": "f4a8ab94c2f764fdeb6efc962b08056d5dec0817fe2402526cdfd931c910680e",
+  "samples": 16,
+  "hidden_neurons_per_sample": 64,
+  "output_neurons_per_sample": 9,
+  "dot_products_checked": 1168,
+  "hidden_and_score_parity": "exact, all values",
+  "prediction_parity": "exact (scores exact, argmax unchanged)",
+  "limits": [
+    "not an autonomous full-MLP accelerator",
+    "no latency/speedup measured",
+    "developer-executed (PASS/B)"
+  ]
+}
