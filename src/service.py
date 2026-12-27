@@ -54,8 +54,11 @@ class Service:
         self.db.commit()
 
     def health(self):
-        return {"status": "ok", "model_version": MODEL_VERSION,
-                "classes": CLASSES}
+        return {
+            "status": "ok",
+            "model_version": MODEL_VERSION,
+            "classes": CLASSES,
+        }
 
     def model_card(self):
         """What a recruiter or reviewer needs to know about the model."""
@@ -75,8 +78,8 @@ class Service:
         """Classify one row of 40 window features."""
         if len(feature_row) != len(FEATURE_NAMES):
             raise ValueError(
-                "expected %d features, got %d"
-                % (len(FEATURE_NAMES), len(feature_row)))
+                f"expected {len(FEATURE_NAMES)} features, "
+                f"got {len(feature_row)}")
         if not all(np.isfinite(feature_row)):
             raise ValueError("features must be finite numbers")
 
@@ -86,12 +89,14 @@ class Service:
         best = int(probabilities.argmax())
         latency_ms = (time.perf_counter() - start) * 1000
 
+        probability_by_class = {}
+        for i, name in enumerate(CLASSES):
+            probability_by_class[name] = round(float(probabilities[i]), 4)
+
         result = {
             "predicted_class": CLASSES[best],
             "confidence": round(float(probabilities[best]), 4),
-            "probabilities": {
-                name: round(float(probabilities[i]), 4)
-                for i, name in enumerate(CLASSES)},
+            "probabilities": probability_by_class,
             "model_version": MODEL_VERSION,
             "latency_ms": round(latency_ms, 3),
             "drift": self.drift(feature_row),
@@ -133,7 +138,7 @@ class Service:
                      "metrics_phase4", "metrics_phase5"):
             path = Path("data") / (name + ".json")
             if path.exists():
-                metrics[name] = json.loads(path.read_text())
+                metrics[name] = json.loads(path.read_text(encoding="utf-8"))
         return metrics
 
     def prediction_count(self):

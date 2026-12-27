@@ -37,7 +37,8 @@ Synthetic data only; no employer or customer material.
 
 ### Honest limits
 - Synthetic classes defined by generator; accuracy proves pipeline, not real hardware.
-- No RAG/agent/serving yet (later phases). No board/line-rate/production claims.
+- No board/line-rate/production claims. Retrieval, agent and
+  serving are covered in Phases 3-5 below.
 - DMA/PCIe labelled not-modelled in scope, absent from Phase 1 taxonomy as a class.
 
 ## Phase 2
@@ -53,7 +54,7 @@ and 40 window features as Phase 1. Full record:
 - torch 2.16.0+cpu, onnx 1.24.0, onnxruntime 1.32.0, numpy 2.5.5.
 - Hyperparameters fixed in code, not tuned on the test set.
 
-## Held-out metrics (270 traces)
+### Held-out metrics (270 traces)
 - PyTorch MLP: accuracy 0.9556 (95% CI [0.9259, 0.9778]), macro-F1 0.9558
 - ONNX FP32 (CPU): accuracy 0.9556, macro-F1 0.9558 (predictions
   identical to PyTorch)

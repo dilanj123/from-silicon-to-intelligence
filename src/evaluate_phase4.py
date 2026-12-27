@@ -33,7 +33,7 @@ def evaluate():
     # running the evaluation does not litter the repository.
     with tempfile.TemporaryDirectory() as folder:
         for number, task in enumerate(tasks):
-            report_name = "eval-report-{}.md".format(number)
+            report_name = f"eval-report-{number}.md"
             outcome = agent.run(task["request"],
                                 approve=task["approve"],
                                 report_name=report_name,

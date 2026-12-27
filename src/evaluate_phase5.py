@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .generator import features, generate
+from .generator import CLASSES, features, generate
 from .models import group_split
 from .service import Service
 
@@ -31,7 +31,6 @@ def evaluate():
             start = time.perf_counter()
             result = service.predict(feature_rows[row].tolist())
             latencies.append((time.perf_counter() - start) * 1000)
-            from .generator import CLASSES
             if CLASSES.index(result["predicted_class"]) == labels[row]:
                 correct += 1
 

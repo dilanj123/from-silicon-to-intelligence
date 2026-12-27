@@ -197,8 +197,12 @@ src/service.py         Phase 5 service layer: predict, drift, logging
 src/api.py             Phase 5 FastAPI HTTP API
 src/evaluate_phase5.py Phase 5 run: serving scores and latency
 tests/                 reproducibility, leakage, negative-control,
-                       ONNX-parity, quantisation and citation
-                       tests (45 total)
+                       ONNX-parity, quantisation, citation, agent
+                       bounds and serving tests (45 total)
+Dockerfile             Phase 5 API container
+docker-compose.yml     run the API with one command
+requirements*.txt      numpy / Phase 2 / Phase 5 dependencies
+docs/JOB_EVIDENCE.md   skill-to-evidence map for reviewers
 models/                exported ONNX models (generated, gitignored)
 data/metrics*.json     recorded results for the pinned seed
 data/questions.json    labelled retrieval questions

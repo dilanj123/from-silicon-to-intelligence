@@ -222,10 +222,10 @@ class Agent:
                     continue
                 result = self.classify_sample(scenario)
                 lines.append(
-                    "Synthetic {sample_scenario} sample: classifier "
-                    "says {predicted}, rules say {rule_baseline}. "
-                    "Channel averages: {channel_averages}.".format(
-                        **result))
+                    f"Synthetic {result['sample_scenario']} sample: "
+                    f"classifier says {result['predicted']}, rules say "
+                    f"{result['rule_baseline']}. Channel averages: "
+                    f"{result['channel_averages']}.")
             elif tool == "search_fault_guide":
                 query = HEADINGS[scenario] if scenario else request
                 result = answer(query, index=self.index)
@@ -234,13 +234,12 @@ class Agent:
                     status = "refused"
             elif tool == "recorded_metrics":
                 result = self.recorded_metrics()
-                lines.append("Recorded metrics: {}".format(result))
+                lines.append(f"Recorded metrics: {result}")
             elif tool == "save_report":
                 result = self.save_report(
                     report_name, "\n\n".join(lines) + "\n",
                     folder_name=reports_dir)
-                lines.append("Saved report to {}.".format(
-                    result["saved"]))
+                lines.append(f"Saved report to {result['saved']}.")
             else:  # pragma: no cover - plan() only returns allowlist
                 raise ValueError("tool not on allowlist: " + tool)
 
@@ -265,4 +264,5 @@ if __name__ == "__main__":
     print(outcome["answer"])
     print("\nStatus:", outcome["status"])
     for entry in outcome["audit"]:
-        print(" step {step}: {tool} -> {status}".format(**entry))
+        print(f" step {entry['step']}: {entry['tool']} "
+              f"-> {entry['status']}")

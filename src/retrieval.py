@@ -123,7 +123,10 @@ class Index:
         length = math.sqrt(sum(value * value for value in vector.values()))
         if length == 0:
             return {}
-        return {word: value / length for word, value in vector.items()}
+        scaled = {}
+        for word, value in vector.items():
+            scaled[word] = value / length
+        return scaled
 
     def search(self, question, top_k=3):
         """Return the best-matching passages, best first.
@@ -197,15 +200,15 @@ def answer(question, index=None, top_k=3):
     lines = []
     for result in good:
         quote = first_sentences(result["text"])
-        citation = "{}:{}-{}".format(
-            result["source"], result["start_line"], result["end_line"])
+        citation = (f"{result['source']}:"
+                    f"{result['start_line']}-{result['end_line']}")
         quoted.append({
             "heading": result["heading"],
             "quote": quote,
             "citation": citation,
             "score": result["score"],
         })
-        lines.append('"{}" [{}]'.format(quote, citation))
+        lines.append(f'"{quote}" [{citation}]')
 
     return {
         "question": question,
