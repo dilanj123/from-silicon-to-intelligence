@@ -15,11 +15,13 @@
     "shift1": 8,
     "shift2": 9
   },
-  "weights_bytes_int8": 3136,
-  "weights_bytes_fp32": 12544,
+  "logical_weight_bytes_int8": 3136,
+  "logical_weight_bytes_fp32": 12544,
   "limits": [
     "synthetic generator-defined classes",
     "accuracy only; no latency or speedup measured",
-    "tiny model: accelerator overhead likely dominates"
+    "tiny model: accelerator overhead likely dominates",
+    "logical packed weight bytes excl biases/scales; not measured memory",
+    "static INT8 (v2 split) is distinct from Phase 2 dynamic ONNX INT8"
   ]
 }

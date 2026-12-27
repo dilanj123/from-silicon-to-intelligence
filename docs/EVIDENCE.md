@@ -205,7 +205,7 @@ PASS/B (developer-executed): static INT8 quantisation of the MLP
 frozen v2 test split, identical to float, 100% agreement
 (data/metrics_int8.json). rtl/int8_dot4.sv four-lane INT8 dot
 product verified bit-exact vs the Python reference, 67/67 vectors
-(Icarus Verilog); Yosys synth_ecp5 799 LUT4 / 4 MULT18X18D / 48 FF,
+(Icarus Verilog); Yosys synth_ecp5 812 LUT4 (after 64-bit requantise widening; was 799) / 4 MULT18X18D / 48 FF,
 SYNTH only, no board/timing/speedup claim. See
 docs/INT8_ACCELERATOR.md. Phase 7 27-run pilot: plan manifest
 written (data/phase7_pilot_plan.json), execution BLOCKED — qualified
@@ -213,3 +213,18 @@ host runs outstanding, C2 contention TB change not implemented, and
 explicit go-ahead required before running freshly cloned Fabric
 code in this VM. ML NOT RUN. Virtu HackerRank Tue 29 Dec
 14:00-15:30 takes priority.
+
+## Second audit round fixes (27 Dec 2026)
+PASS/B (developer-executed): INT8 contract/legal domain, bias
+round-half-away, RTL 64-bit requantise intermediates, strict TB
+248 vectors + protocol checks + corrupted/truncated negative
+controls failing, trained-model export hash-pinned and RTL parity
+1,168 dot products exact (16 samples). Backend-specific model
+identity, structured agent write action, benign_shift longest
+match, save-nothing negation, refused-retrieval blocks save,
+sampled-RSS benchmark wording with platform/versions, Phase 6
+throughput delta derived (-40.2%), retrieval final-answer recall
+0.9032 vs ranking recall@3 1.0, full test profile generates ONNX
+artifacts instead of silently skipping. Phase 7 BLOCKED, ML NOT
+RUN, personal competency 0/12. Static vs dynamic INT8 kept separate;
+logical weight bytes are not measured memory.

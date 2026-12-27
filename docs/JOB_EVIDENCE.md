@@ -20,6 +20,7 @@ Anything not listed here is not claimed.
 | Testing | Full-profile suite (see README for current count), including leakage, negative-control, citation-verbatim, HTTP-write side-effect, tampered-artifact and validation tests |
 | RTL artifact analysis | Phase 6 pinned Fabric artifacts, hash-verified A/B reproduction, duplicate detection (`src/rtl_telemetry.py`) |
 | Experiment design | Phase 7A prospective RTL pilot design, leakage/independence boundaries, manifest validation (`docs/PHASE7_EXPERIMENT_DESIGN.md`); smoke pilot 6/6 on unqualified host, full pilot unauthorised, no ML claim |
+| Static INT8 to RTL | Static quantisation (train-only calibration), four-lane SystemVerilog dot product, 248-vector strict bench, trained-model RTL parity 1,168 dot products exact ([INT8_ACCELERATOR.md](INT8_ACCELERATOR.md)); synthesis only, no board/timing/speedup, not an autonomous accelerator |
 | Hardware domain | Scenarios modelled on parser/coherence/FIFO behaviour; links to RTL repos in the README |
 
 ## Not shown — do not read these into the project
@@ -32,6 +33,9 @@ Anything not listed here is not claimed.
 - Board validation, line rate, PCIe or Vivado results — the RTL
   repos state their own limits separately.
 - PostgreSQL, Kubernetes or Terraform.
+- End-to-end hardware-accelerated MLP inference, GPU/CUDA, or a
+  measured INT8 speedup. The historical 3.16-10.7x SIMD claim is
+  unverified and is not evidence here.
 
 ## How to verify in five minutes
 

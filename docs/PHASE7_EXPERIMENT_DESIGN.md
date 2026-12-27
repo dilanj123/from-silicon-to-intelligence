@@ -1,8 +1,8 @@
 # Phase 7A — prospective RTL telemetry pilot: design
 
-Status: design only. No simulations were run for this document, no ML
-was trained, and no linked RTL repository was modified. Execution is
-BLOCKED until the two prerequisites in section 8 are met. This design
+Status: design + reduced-quota smoke only. Full 27-run execution is
+BLOCKED (section 8); no ML was trained. The Fabric ready-delay knob
+now exists (fabric-under-pressure be92f77, default 0 = frozen). This design
 exists so the experiment is defined before any results are inspected.
 
 ## 1. Objective
@@ -68,8 +68,8 @@ Operating conditions (applied orthogonally to each family):
 | Condition | Definition |
 |---|---|
 | C0 nominal | Deterministic endpoint exactly as frozen (queue 8, 2-cycle latencies, ready whenever legal) |
-| C1 sustained backpressure | Endpoint R/B ready deasserted for a seeded geometric delay, mean 4 cycles, capped at 32, per response beat/burst as defined in the TB change |
-| C2 contention pressure | The other two managers added saturated against the same target S0, endpoint nominal |
+| C1 sustained backpressure | Target AW/AR ready deasserted for a seeded geometric pause (mean 4 cycles, cap 32) after each accepted AW/AR beat, as implemented in Fabric be92f77; W ready unchanged (W may precede AW). This is address-channel admission backpressure, not R/B response delay |
+| C2 contention pressure | Focal manager schedule unchanged; other two managers added as saturated competing traffic to same target S0, endpoint nominal. NOT YET IMPLEMENTED. Before any run, define competing burst sizes, gaps, read/write ratios and QoS explicitly, use independent deterministic streams for focal vs competing traffic, record configuration + intent hashes, keep measurement windows identical across C0/C1/C2, and compare the focal manager separately |
 
 C2 changes the active-manager set, so per-manager telemetry for the
 family's own manager is the primary comparison; the added managers are
@@ -112,6 +112,11 @@ per run. One row per window x manager x direction.
 Not available from external events, and not to be invented: internal
 queue occupancy, arbiter state, per-target queue depth. Outstanding
 transactions is the honest external proxy for queue pressure.
+Global stall counters + retained transaction events cannot reconstruct
+every exact window stall statistic (W stalls can precede AW
+ownership, so are not always per-transaction). Exact cycle-window
+stalls would need a small opt-in telemetry accumulator inside the
+cycle engine -- not built, not claimed.
 
 Percentiles use the frozen convention (numpy nearest-rank) and the
 method is recorded in the manifest. Windows with zero samples for a
@@ -137,7 +142,9 @@ percentile record null, never 0.
 ## 6. Manifest
 
 Every run gets one manifest record validated by
-`src/phase7_manifest.py` (schema in that module): experiment ID,
+`src/phase7_manifest.py`, with planned and completed records
+validated separately (planned: no artifact hashes/runtime yet;
+completed: real hashes, measured runtime/storage, functional pass): experiment ID,
 source repo/commit, architecture, workload family, condition and its
 parameters, seed, quota, toolchain versions, artifact paths and
 SHA256 hashes, runtime seconds, storage bytes, functional-check
@@ -177,3 +184,13 @@ applied orthogonally to families.
 
 Phase 7B (any ML) requires a separate decision after the P7A-10
 feasibility report, with deterministic rules as the first baseline.
+
+## 9. Current blockers (27 Dec 2026 audit)
+
+Execution remains BLOCKED: (1) qualified macOS host runs outstanding
+(Linux smoke was unqualified, reduced quota); (2) C2 contention TB
+change not implemented; (3) explicit go-ahead required before
+executing freshly cloned Fabric code in Muse's VM; (4) exact
+window-level stall telemetry not yet justified by current collection
+(section 4). Do not run the full pilot or train ML until Dilan
+authorises each. Virtu HackerRank Tue 29 Dec 14:00-15:30 first.

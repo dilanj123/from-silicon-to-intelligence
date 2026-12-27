@@ -18,8 +18,14 @@ REQUIRED_FIELDS = (
 )
 
 
-def validate_manifest(record):
-    """Return a list of problems; an empty list means valid."""
+def validate_manifest(record, expect="completed"):
+    """Return a list of problems; an empty list means valid.
+
+    Planned and completed records are validated separately: a planned
+    record has no artifacts/runtime yet (a placeholder hash is not
+    verification), a completed record must have real artifact hashes,
+    measured runtime/storage and functional_pass True.
+    """
     problems = []
     for field in REQUIRED_FIELDS:
         if field not in record:
@@ -43,12 +49,29 @@ def validate_manifest(record):
         problems.append("seed must be a positive integer")
     if record["warmup_completions"] < 0 or record["retained_completions"] <= 0:
         problems.append("quota must be warmup >= 0 and retained > 0")
+    status = record.get("status", "completed")
+    if status not in ("planned", "completed"):
+        problems.append(f"unknown status: {status}")
+    elif status != expect:
+        problems.append(f"record status {status} != expected {expect}")
+    if expect == "planned":
+        if record["artifacts"]:
+            problems.append("planned record must not claim artifact hashes")
+        if record["runtime_seconds"] is not None or record["storage_bytes"] is not None:
+            problems.append("planned record runtime/storage must be null")
+        if record["functional_pass"] is not None:
+            problems.append("planned record functional_pass must be null")
+    else:
+        if not record["artifacts"]:
+            problems.append("completed record needs artifact hashes")
+        if not record["storage_bytes"]:
+            problems.append("completed record needs storage_bytes > 0")
     for name, digest in record["artifacts"].items():
         if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
             problems.append(f"artifact {name} hash is not a SHA256 hex digest")
     if record["runtime_seconds"] is not None and record["runtime_seconds"] <= 0:
         problems.append("runtime_seconds must be positive or null before execution")
-    if record["functional_pass"] is not True:
+    if expect == "completed" and record["functional_pass"] is not True:
         problems.append("run is not data unless functional checks passed")
     return problems
 
@@ -56,3 +79,11 @@ def validate_manifest(record):
 def group_key(record):
     """Independence group: seeds replicate inside it, never split across it."""
     return (record["workload_family"], record["condition"])
+
+
+def validate_planned(record):
+    return validate_manifest(record, expect="planned")
+
+
+def validate_completed(record):
+    return validate_manifest(record, expect="completed")

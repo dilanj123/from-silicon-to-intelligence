@@ -1,6 +1,7 @@
 import unittest
 
-from src.phase7_manifest import group_key, validate_manifest
+from src.phase7_manifest import (group_key, validate_completed,
+                                 validate_manifest, validate_planned)
 
 
 def good_record():
@@ -18,8 +19,8 @@ def good_record():
         "retained_completions": 5000,
         "toolchain": "oss-cad-suite 20260920",
         "artifacts": {"events.jsonl": "a" * 64},
-        "runtime_seconds": None,
-        "storage_bytes": None,
+        "runtime_seconds": 12.5,
+        "storage_bytes": 4096,
         "functional_pass": True,
     }
 
@@ -47,6 +48,18 @@ class Phase7ManifestTests(unittest.TestCase):
         record = good_record()
         record["artifacts"] = {"events.jsonl": "not-a-hash"}
         self.assertTrue(validate_manifest(record))
+
+    def test_planned_vs_completed_separated(self):
+        planned = good_record()
+        planned.update(status="planned", artifacts={},
+                       runtime_seconds=None, storage_bytes=None,
+                       functional_pass=None)
+        self.assertEqual(validate_planned(planned), [])
+        self.assertTrue(validate_completed(planned))
+        # A placeholder hash does not make a planned record completed.
+        planned["artifacts"] = {"events.jsonl": "a" * 64}
+        self.assertTrue(validate_planned(planned))
+        self.assertEqual(validate_completed(good_record()), [])
 
     def test_group_key_ignores_seed(self):
         first, second = good_record(), good_record()

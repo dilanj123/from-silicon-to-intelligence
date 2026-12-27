@@ -17,7 +17,11 @@ engine → bit-exact testbench.
 - Signed INT8 weights and activations, symmetric, zero point 0.
 - Every scale is a power of two, so requantising is a shift.
 - INT32 accumulator; bias quantised onto the accumulator scale.
-- Round half away from zero, then saturate to [-128, 127].
+- Round half away from zero everywhere (weights, activations,
+  biases), then saturate to [-128, 127].
+- Legal domain: shift 0..31 right-shift only; bias and final
+  accumulator inside signed INT32 (caller-guaranteed; Python raises
+  outside, RTL would wrap); dot length multiple of 4, 4..4096.
 - ReLU after requantisation. Activation scales calibrated on the
   training split only; the frozen test split never chooses a scale.
 
@@ -26,7 +30,9 @@ results in `data/metrics_int8.json`:
 
 - Float MLP accuracy on frozen v2 test (216): **0.9444**
 - Static INT8 accuracy: **0.9444**, prediction agreement **1.0000**
-- Weights: 3,136 bytes INT8 vs 12,544 bytes FP32 (4× smaller)
+- Logical packed weight payload: 3,136 bytes INT8 vs 12,544 bytes
+  FP32 (75% smaller; excludes biases/scales/metadata, and is not
+  measured process memory -- the Python reference stores int64)
 - Shifts: layer 1 = 8, layer 2 = 9
 
 ## RTL
@@ -39,19 +45,31 @@ streaming interface (start / in_valid / in_last / done), no bus
 wrapper — that is deliberate; a bus would be integration theatre
 until there is a host to integrate with.
 
-Verification: `rtl/tb_int8_dot4.sv` streams 67 vectors generated
+Verification: `rtl/tb_int8_dot4.sv` streams 248 vectors generated
 from the Python reference (`scripts/make_int8_vectors.py`) —
-directed saturation/rounding/ReLU corners plus random cases at
-widths 4/8/40/64. Result: **67 passed, 0 failed** (Icarus Verilog).
+directed INT32-boundary/tie/saturation/ReLU corners plus random
+cases at the trained shifts (131 ordinary non-saturating outputs).
+Any malformed/truncated/corrupted vector file, wrong result or
+broken handshake is $fatal (negative controls checked). Protocol
+checks: valid bubbles, start-while-busy ignored, reset mid-run.
+Result: **248 passed, protocol checks passed** (Icarus, PASS/B).
+Separate RTL gate: `scripts/run_rtl_tests.sh` (fails if no simulator).
+
+Trained-model parity: `data/int8_model.json` exports the trained
+integer model (hash-pinned); `scripts/check_int8_rtl_parity.py`
+runs every neuron of 16 frozen-test samples through the RTL in
+simulation — 1,168 dot products, hidden/score/prediction parity
+exact (`data/metrics_int8_rtl_parity.json`). Software-orchestrated
+simulation, not an autonomous full-MLP accelerator.
 
 ```sh
 python3 -m scripts.make_int8_vectors
-iverilog -g2012 -o /tmp/tb_int8 rtl/int8_dot4.sv rtl/tb_int8_dot4.sv
-vvp /tmp/tb_int8        # run from repo root; prints INT8_DOT4_PASS
+scripts/run_rtl_tests.sh   # prints INT8_DOT4_PASS
+python3 -m scripts.check_int8_rtl_parity
 ```
 
 Synthesis (Yosys `synth_ecp5`, SYNTH only — no place-and-route, no
-timing, no board): 799 LUT4, 4× MULT18X18D, 48 flip-flops. The LUT
+timing, no board): 812 LUT4 (after 64-bit requantise widening; was 799), 4× MULT18X18D, 48 flip-flops. The LUT
 count is mostly the 32-bit barrel shifter and rounding logic; a
 fixed shift per layer would shrink it, at the cost of flexibility.
 
@@ -64,6 +82,12 @@ fixed shift per layer would shrink it, at the cost of flexibility.
   weight memory, no layer sequencer, no DMA/PCIe.
 - Synthetic data; accuracy proves the quantisation chain, not
   hardware fault diagnosis.
+- Static INT8 here is distinct from Phase 2 dynamic ONNX INT8
+  (different dataset, runtime activation scaling, 52% artifact
+  reduction, no RTL). Do not combine their numbers.
+- Synthesis report/tool version/command/source hash are not yet in
+  the evidence package; the barrel-shifter LUT explanation is a
+  hypothesis until a fixed-shift variant is synthesised.
 - Next honest step, if wanted: fixed-shift variant + routed timing,
-  then a C++ INT8 baseline for a fair cycle comparison. Personal
-  exercise versions of these are prepared privately, no solutions.
+  then a C++ INT8 baseline (Dilan's personal exercise first, no
+  solution provided) for a fair cycle comparison.

@@ -260,7 +260,7 @@ MIT — see [LICENSE](LICENSE).
 - Inference benchmark (batch 1-270, p50/p95/p99, throughput, cold session, RSS, larger random-weight microbenchmark): data/metrics_benchmark.json. INT8 size win, no general speed claim.
 - API: HTTP agent writes denied even with approve=true (caller cannot self-approve), verified with filesystem side-effect tests; local CLI requires typed confirmation. Backends explicit: numpy / onnx_fp32 / onnx_int8 via Service(backend=...) or MODEL_BACKEND, loaded at startup (missing artifact fails, no silent fallback), /model reports loaded backend + artifact hash. Extreme finite inputs are rejected and not logged.
 - Docker smoke: PASS/B in this VM via Podman (VFS storage, cgroupfs, host networking; crun wrapper adding --no-new-keyring --no-pivot, egress-proxy CA mounted for pip). Image built from the repo Dockerfile, container ran, /health, /model and /metrics responded on port 8000. Docker daemon and docker-compose themselves were not tested; no production deployment claim.
-- Phase 6: feasibility gate only, no ML yet — docs/PHASE6_FEASIBILITY.md. Verdict conditional narrow GO for delta-P99 regression, NO-GO generalisable fault ML on current Fabric artifacts.
+- Phase 6: feasibility gate only, no ML yet — docs/PHASE6_FEASIBILITY.md. Historical verdict was conditional narrow GO for delta-P99 regression; the agreed plan subsequently rejected it (too few independent workloads) -- skipped, not implemented. NO-GO generalisable fault ML on current Fabric artifacts.
 - Tests: scripts/run_tests.sh light|full (full fails if mandatory deps missing).
 
 ## Phase 6: Fabric performance analysis (no ML, on purpose)
@@ -317,12 +317,35 @@ The MLP is statically quantised (symmetric INT8, power-of-two
 scales, INT32 accumulator, round-half-away-from-zero, saturate;
 calibrated on the training split only) and scored on the frozen v2
 test split: INT8 accuracy 0.9444, identical to the float MLP, 100%
-prediction agreement, weights 4x smaller
+prediction agreement, logical packed weights 75% smaller
 (`python3 -m src.evaluate_int8`, data/metrics_int8.json).
 `rtl/int8_dot4.sv` is a four-lane INT8 dot-product engine (one
 output neuron, streaming interface) checked bit-exact against the
-Python reference on 67 directed + random vectors
-(`rtl/tb_int8_dot4.sv`, Icarus). Yosys ECP5 synthesis: 799 LUT4,
+Python reference on 248 directed + random vectors, plus
+trained-model parity (1,168 neuron dot products, 16 samples)
+(`rtl/tb_int8_dot4.sv`, Icarus). Yosys ECP5 synthesis: 812 LUT4 (after 64-bit requantise widening; was 799),
 4 DSP multipliers, 48 FF — SYNTH only, no board, no timing, and no
 speedup claim: at 3,136 weights, overhead would likely dominate.
 Details and limits: docs/INT8_ACCELERATOR.md.
+
+## Second audit round (27 Dec 2026, INT8 review)
+
+- INT8 numerical contract frozen with a legal domain (shift 0..31,
+  INT32 accumulator, dot length multiple of 4); bias rounding fixed
+  to round-half-away-from-zero; RTL requantise widened to 64-bit
+  intermediates (INT32_MAX/INT32_MIN boundary overflow fixed).
+- RTL bench is strict: exact vector count, every parse/range/handshake
+  checked, $fatal on any failure; 248 vectors (131 ordinary outputs).
+  `scripts/run_rtl_tests.sh` is the separate RTL gate.
+- Trained model exported hash-pinned (`data/int8_model.json`);
+  software-orchestrated RTL parity exact over 1,168 dot products.
+  Not an autonomous accelerator; no speedup claim.
+- Serving identity is backend-specific; agent writes prefer the
+  structured action (`run_structured`), benign_shift matching fixed,
+  refused retrieval blocks saves; benchmark memory is sampled RSS,
+  not proven peak; Phase 6 throughput delta derived from A/B values;
+  retrieval final-answer recall (0.9032) recorded separately from
+  ranking recall@3 (1.0).
+- Phase 7 execution remains BLOCKED (qualified host, C2 TB change,
+  execution go-ahead, window-stall telemetry). No ML trained.
+  Personal competencies remain 0/12 until unaided assessments.

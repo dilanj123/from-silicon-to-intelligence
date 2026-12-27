@@ -1,5 +1,9 @@
 # INT8 accelerator integration — feasibility only (no RTL modified)
 
+> Historical design note (pre-build). The accelerator has since
+> been built; current evidence is docs/INT8_ACCELERATOR.md.
+
+
 Status: **design/feasibility only.** No RTL repository was modified
 for this document, no accelerator was built or measured, and no
 speedup is claimed. A previously reported "INT8 four-lane SIMD

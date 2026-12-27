@@ -41,14 +41,16 @@ def run():
         "int8_accuracy": round(float((int8_pred == labels[test]).mean()), 4),
         "prediction_agreement": round(float((int8_pred == float_pred).mean()), 4),
         "scales": scales,
-        "weights_bytes_int8": int(int8_model.weights1.size
+        "logical_weight_bytes_int8": int(int8_model.weights1.size
                                   + int8_model.weights2.size),
-        "weights_bytes_fp32": int(4 * (int8_model.weights1.size
+        "logical_weight_bytes_fp32": int(4 * (int8_model.weights1.size
                                        + int8_model.weights2.size)),
         "limits": [
             "synthetic generator-defined classes",
             "accuracy only; no latency or speedup measured",
             "tiny model: accelerator overhead likely dominates",
+            "logical packed weight bytes excl biases/scales; not measured memory",
+            "static INT8 (v2 split) is distinct from Phase 2 dynamic ONNX INT8",
         ],
     }
     return result
