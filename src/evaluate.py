@@ -1,29 +1,65 @@
+"""Run the whole Phase 1 experiment and print the metrics as JSON."""
+
 import json
-import numpy as np
-from .generator import generate, features, data_hash, CLASSES
-from .models import rule_baseline, Softmax, group_split, metrics
+
+from .generator import CLASSES, data_hash, features, generate
+from .models import Softmax, group_split, metrics, rule_baseline
+
 
 def run():
-    X, y, groups = generate()
-    F = features(X)
-    train, test = group_split(y, groups)
-    rule = metrics(y[test], rule_baseline(X[test]))
-    clf = Softmax().fit(F[train], y[train])
-    pred = clf.predict(F[test])
-    model = metrics(y[test], pred)
-    # negative control: benign_shift flagged as a fault class
-    bs = CLASSES.index("benign_shift")
-    mask = y[test] == bs
+    # 1. Make the synthetic data and summarise each trace.
+    traces, labels, groups = generate()
+    feature_rows = features(traces)
+
+    # 2. Split into train and test, keeping groups apart.
+    train_rows, test_rows = group_split(labels, groups)
+
+    # 3. Score the hand-written rules on the test traces.
+    rule_predictions = rule_baseline(traces[test_rows])
+    rule_scores = metrics(labels[test_rows], rule_predictions)
+
+    # 4. Train the classifier on the train rows, score it on test rows.
+    classifier = Softmax().fit(feature_rows[train_rows], labels[train_rows])
+    predictions = classifier.predict(feature_rows[test_rows])
+    model_scores = metrics(labels[test_rows], predictions)
+
+    # 5. Negative control: a benign workload shift should not be
+    #    reported as a fault. Count how often that happens.
+    benign_shift = CLASSES.index("benign_shift")
     fault_classes = set(range(2, len(CLASSES)))
-    false_fault = float(np.mean([p in fault_classes for p in pred[mask]])) if mask.any() else 0.0
-    result = {"seed": 20261227, "n": int(len(y)), "train": int(len(train)), "test": int(len(test)),
-              "classes": CLASSES, "data_sha256": data_hash(X, y),
-              "chance_accuracy": round(1/len(CLASSES),4),
-              "rule_baseline": rule, "softmax_classifier": model,
-              "benign_shift_false_fault_rate": round(false_fault,4),
-              "leakage_controls": ["group-disjoint split","scaler fit on train only",
-                                   "features are window aggregates, no injection parameters"]}
+
+    false_faults = 0
+    benign_shift_total = 0
+    for true_label, predicted_label in zip(labels[test_rows], predictions):
+        if true_label == benign_shift:
+            benign_shift_total += 1
+            if predicted_label in fault_classes:
+                false_faults += 1
+
+    if benign_shift_total > 0:
+        false_fault_rate = false_faults / benign_shift_total
+    else:
+        false_fault_rate = 0.0
+
+    result = {
+        "seed": 20261227,
+        "n": int(len(labels)),
+        "train": int(len(train_rows)),
+        "test": int(len(test_rows)),
+        "classes": CLASSES,
+        "data_sha256": data_hash(traces, labels),
+        "chance_accuracy": round(1 / len(CLASSES), 4),
+        "rule_baseline": rule_scores,
+        "softmax_classifier": model_scores,
+        "benign_shift_false_fault_rate": round(false_fault_rate, 4),
+        "leakage_controls": [
+            "group-disjoint split",
+            "scaler fit on train only",
+            "features are window aggregates, no injection parameters",
+        ],
+    }
     return result
+
 
 if __name__ == "__main__":
     print(json.dumps(run(), indent=2))

@@ -1,69 +1,205 @@
-"""Rule baseline + leakage-safe softmax classifier (numpy only)."""
-import numpy as np
-from .generator import CLASSES, CHANNELS
+"""Two ways to classify a trace: hand-written rules, and a small
+softmax classifier trained with plain numpy.
+"""
 
-def rule_baseline(X):
-    """Threshold rules on channel means. X: raw traces (n,steps,channels)."""
-    m = X.mean(1); idx = {c: i for i, c in enumerate(CHANNELS)}
-    pred = []
-    for r in m:
-        if r[idx["sensor_noise"]] > 0.28: p = "sensor_drift"
-        elif r[idx["fifo_occ"]] > 0.72: p = "fifo_overflow_risk"
-        elif r[idx["coherence_miss"]] > 0.32: p = "coherence_thrash"
-        elif r[idx["timing_slack"]] < 0.18: p = "timing_marginality"
-        elif r[idx["temperature"]] > 0.82: p = "thermal_throttle"
-        elif r[idx["stall_rate"]] > 0.34 and r[idx["fifo_occ"]] > 0.50: p = "parser_backpressure"
-        elif r[idx["stall_rate"]] > 0.28: p = "book_hazard"
-        elif r[idx["throughput"]] > 0.88: p = "benign_shift"
-        else: p = "benign"
-        pred.append(CLASSES.index(p))
-    return np.array(pred)
+import numpy as np
+
+from .generator import CHANNELS, CLASSES
+
+
+def channel_index(name):
+    """Position of a channel in a trace, for example fifo_occ -> 3."""
+    return CHANNELS.index(name)
+
+
+def rule_for_one_trace(averages):
+    """Pick a class using simple thresholds on the channel averages.
+
+    The order matters: the most distinctive faults are checked first.
+    """
+    if averages[channel_index("sensor_noise")] > 0.28:
+        return "sensor_drift"
+    if averages[channel_index("fifo_occ")] > 0.72:
+        return "fifo_overflow_risk"
+    if averages[channel_index("coherence_miss")] > 0.32:
+        return "coherence_thrash"
+    if averages[channel_index("timing_slack")] < 0.18:
+        return "timing_marginality"
+    if averages[channel_index("temperature")] > 0.82:
+        return "thermal_throttle"
+
+    stalling = averages[channel_index("stall_rate")] > 0.34
+    fifo_busy = averages[channel_index("fifo_occ")] > 0.50
+    if stalling and fifo_busy:
+        return "parser_backpressure"
+    if averages[channel_index("stall_rate")] > 0.28:
+        return "book_hazard"
+    if averages[channel_index("throughput")] > 0.88:
+        return "benign_shift"
+    return "benign"
+
+
+def rule_baseline(traces):
+    """Run the threshold rules on every trace."""
+    averages = traces.mean(axis=1)
+
+    predictions = []
+    for row in averages:
+        class_name = rule_for_one_trace(row)
+        predictions.append(CLASSES.index(class_name))
+
+    return np.array(predictions)
+
 
 class Softmax:
-    def fit(self, F, y, epochs=600, lr=0.5, l2=1e-3, seed=0):
-        # scaler fit on TRAIN only (leakage control)
-        self.mu, self.sd = F.mean(0), F.std(0) + 1e-9
-        Z = (F - self.mu) / self.sd
-        n, d = Z.shape; k = int(y.max()) + 1
+    """A simple classifier: one weight per feature per class.
+
+    Training is plain gradient descent, written out step by step.
+    """
+
+    def fit(self, feature_rows, labels, epochs=600, learning_rate=0.5,
+            weight_decay=0.001, seed=0):
+        # Scale each feature using the training rows only.
+        # Using test rows here would leak information about the test set.
+        self.feature_mean = feature_rows.mean(axis=0)
+        self.feature_std = feature_rows.std(axis=0) + 1e-9
+        scaled = (feature_rows - self.feature_mean) / self.feature_std
+
+        n_rows = scaled.shape[0]
+        n_features = scaled.shape[1]
+        n_classes = int(labels.max()) + 1
+
+        # Start with small random weights and zero biases.
         rng = np.random.default_rng(seed)
-        W = rng.normal(0, 0.01, (d, k)); b = np.zeros(k)
-        Y = np.eye(k)[y]
+        weights = rng.normal(0, 0.01, (n_features, n_classes))
+        biases = np.zeros(n_classes)
+
+        # One-hot targets: a row of zeros with a 1 at the true class.
+        targets = np.eye(n_classes)[labels]
+
         for _ in range(epochs):
-            logits = Z @ W + b; logits -= logits.max(1, keepdims=True)
-            P = np.exp(logits); P /= P.sum(1, keepdims=True)
-            G = (P - Y) / n
-            W -= lr * (Z.T @ G + l2 * W); b -= lr * G.sum(0)
-        self.W, self.b = W, b
+            # Score every class, then turn scores into probabilities.
+            scores = scaled @ weights + biases
+            scores = scores - scores.max(axis=1, keepdims=True)
+            probabilities = np.exp(scores)
+            probabilities = probabilities / probabilities.sum(axis=1, keepdims=True)
+
+            # Gradient of the cross-entropy loss.
+            gradient = (probabilities - targets) / n_rows
+
+            # One gradient descent step. Weight decay keeps weights small.
+            weights = weights - learning_rate * (scaled.T @ gradient + weight_decay * weights)
+            biases = biases - learning_rate * gradient.sum(axis=0)
+
+        self.weights = weights
+        self.biases = biases
         return self
-    def predict(self, F):
-        Z = (F - self.mu) / self.sd
-        return (Z @ self.W + self.b).argmax(1)
 
-def group_split(y, groups, test_frac=0.25, seed=7):
-    """Stratified by class, disjoint groups (each trace is its own scenario)."""
-    rng = np.random.default_rng(seed); test = []
-    for c in np.unique(y):
-        idx = np.where(y == c)[0]; rng.shuffle(idx)
-        test.extend(idx[:int(len(idx) * test_frac)])
-    test = np.array(sorted(test))
-    train = np.array([i for i in range(len(y)) if i not in set(test.tolist())])
-    assert not (set(groups[train]) & set(groups[test])), "group leakage"
-    return train, test
+    def predict(self, feature_rows):
+        """Return the most likely class number for each row."""
+        scaled = (feature_rows - self.feature_mean) / self.feature_std
+        scores = scaled @ self.weights + self.biases
+        return scores.argmax(axis=1)
 
-def metrics(y, p, k=len(CLASSES)):
-    acc = float((y == p).mean())
-    f1s, per = [], {}
-    for c in range(k):
-        tp = int(((y == c) & (p == c)).sum()); fp = int(((y != c) & (p == c)).sum())
-        fn = int(((y == c) & (p != c)).sum())
-        prec = tp / (tp + fp) if tp + fp else 0.0
-        rec = tp / (tp + fn) if tp + fn else 0.0
-        f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
-        f1s.append(f1); per[CLASSES[c]] = {"precision": round(prec,4), "recall": round(rec,4), "f1": round(f1,4), "support": int((y==c).sum())}
-    # bootstrap CI for accuracy, deterministic
-    rng = np.random.default_rng(0); correct = (y == p).astype(float)
-    boots = [correct[rng.integers(0, len(y), len(y))].mean() for _ in range(1000)]
-    lo, hi = np.percentile(boots, [2.5, 97.5])
-    cm = [[int(((y == a) & (p == b)).sum()) for b in range(k)] for a in range(k)]
-    return {"accuracy": round(acc,4), "accuracy_ci95": [round(float(lo),4), round(float(hi),4)],
-            "macro_f1": round(float(np.mean(f1s)),4), "per_class": per, "confusion": cm}
+
+def group_split(labels, groups, test_fraction=0.25, seed=7):
+    """Split into train and test, keeping groups apart.
+
+    Every class gets the same fraction in the test set, and no group
+    appears on both sides.
+    """
+    rng = np.random.default_rng(seed)
+
+    test_rows = []
+    for class_number in np.unique(labels):
+        rows = np.where(labels == class_number)[0]
+        rng.shuffle(rows)
+        n_test = int(len(rows) * test_fraction)
+        test_rows.extend(rows[:n_test])
+
+    test_rows = sorted(test_rows)
+    test_set = set(test_rows)
+
+    train_rows = []
+    for row in range(len(labels)):
+        if row not in test_set:
+            train_rows.append(row)
+
+    # Safety check: the split must not share a group.
+    train_groups = set(groups[train_rows].tolist())
+    test_groups = set(groups[test_rows].tolist())
+    assert not (train_groups & test_groups), "group leakage"
+
+    return np.array(train_rows), np.array(test_rows)
+
+
+def class_scores(labels, predictions, class_number):
+    """Precision, recall and F1 for one class."""
+    true_positive = int(((labels == class_number) & (predictions == class_number)).sum())
+    false_positive = int(((labels != class_number) & (predictions == class_number)).sum())
+    false_negative = int(((labels == class_number) & (predictions != class_number)).sum())
+
+    if true_positive + false_positive > 0:
+        precision = true_positive / (true_positive + false_positive)
+    else:
+        precision = 0.0
+
+    if true_positive + false_negative > 0:
+        recall = true_positive / (true_positive + false_negative)
+    else:
+        recall = 0.0
+
+    if precision + recall > 0:
+        f1 = 2 * precision * recall / (precision + recall)
+    else:
+        f1 = 0.0
+
+    return precision, recall, f1
+
+
+def accuracy_interval(labels, predictions):
+    """95% confidence interval for accuracy, by bootstrap resampling."""
+    rng = np.random.default_rng(0)
+    correct = (labels == predictions).astype(float)
+
+    resampled_accuracies = []
+    for _ in range(1000):
+        sample = rng.integers(0, len(labels), len(labels))
+        resampled_accuracies.append(correct[sample].mean())
+
+    low, high = np.percentile(resampled_accuracies, [2.5, 97.5])
+    return [round(float(low), 4), round(float(high), 4)]
+
+
+def metrics(labels, predictions):
+    """Accuracy, macro F1, per-class scores and a confusion matrix."""
+    accuracy = float((labels == predictions).mean())
+
+    per_class = {}
+    f1_scores = []
+    for class_number, class_name in enumerate(CLASSES):
+        precision, recall, f1 = class_scores(labels, predictions, class_number)
+        f1_scores.append(f1)
+        per_class[class_name] = {
+            "precision": round(precision, 4),
+            "recall": round(recall, 4),
+            "f1": round(f1, 4),
+            "support": int((labels == class_number).sum()),
+        }
+
+    # Confusion matrix: row = true class, column = predicted class.
+    confusion = []
+    for true_class in range(len(CLASSES)):
+        row = []
+        for predicted_class in range(len(CLASSES)):
+            count = int(((labels == true_class) & (predictions == predicted_class)).sum())
+            row.append(count)
+        confusion.append(row)
+
+    return {
+        "accuracy": round(accuracy, 4),
+        "accuracy_ci95": accuracy_interval(labels, predictions),
+        "macro_f1": round(float(np.mean(f1_scores)), 4),
+        "per_class": per_class,
+        "confusion": confusion,
+    }
